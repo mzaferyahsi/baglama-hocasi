@@ -345,8 +345,8 @@ body{font-size:17px}
               </select></label>
             <label for="preset"><span data-t="preset"></span>
               <select id="preset">
-                <option value="7,2,9">Bozuk / Kara düzen: Sol · Re · La</option>
-                <option value="2,7,9">Bağlama düzeni: Re · Sol · La</option>
+                <option value="7,2,9" data-t="presetB"></option>
+                <option value="2,7,9" data-t="presetG"></option>
                 <option value="" data-t="custom"></option>
               </select></label>
             <label for="t0"><span data-t="s0"></span><select id="t0"></select></label>
@@ -370,46 +370,34 @@ body{font-size:17px}
 {
 /* ---------- text in both languages ---------- */
 const T={
-en:{title:'Bağlama note trainer',sub:'Learn to read notes in Do‑Re‑Mi for the long-neck (uzun sap) bağlama: short lessons first, then quizzes, with every note shown on the neck.',
-tLearn:'Lessons',tExploreS:'Neck',komaChip:'Koma ↓↑',neckH:'On your bağlama',neckHint:'Tap any perde to hear it.',notesH:'Notes',navPractice:'Practice',navProgress:'Progress',navOptions:'Settings',tRead:'Read notes',tExplore:'Explore neck',tName:'Name it',tFind:'Find it',
-pick:'Notes to practise',inAcc:'Include ♯ and ♭',inKoma:'Include koma (↓ ↑)',
+en:{title:'Bağlama note trainer',sub:'Learn to read notes in Do‑Re‑Mi for the long-neck bağlama: short lessons first, then quizzes, with every note shown on the neck.',
+tLearn:'Lessons',tExploreS:'Neck',komaChip:'Microtones ↓↑',neckH:'On your bağlama',neckHint:'Tap any fret to hear it.',notesH:'Notes',navPractice:'Practice',navProgress:'Progress',navOptions:'Settings',tRead:'Read notes',tExplore:'Explore neck',tName:'Name it',tFind:'Find it',
+pick:'Notes to practise',inAcc:'Include ♯ and ♭',inKoma:'Include microtones (↓ ↑)',
 progress:'Your progress',accuracy:'accuracy',streak:'streak',best:'best streak',reset:'Reset progress',notYet:'not yet',
 settings:'Settings',frets:'Frets shown',f7:'0–7 (first position)',f17:'0–17 (one octave)',f23:'0–23 (whole neck)',
 range:'Staff range (Read notes)',r1:'Inside the staff: Re to Sol',r2:'With ledger lines: Do to La',r3:'Wide: Do to Do (two octaves)',
-s0:'Top string (üst tel)',s1:'Middle string (orta tel)',s2:'Bottom string (alt tel)',preset:'Tuning preset',custom:'Custom',
+s0:'Top string',s1:'Middle string',s2:'Bottom string',preset:'Tuning preset',custom:'Custom',
 showNames:'Show note names in Explore',sound:'Sound',
-tunNote:'Strings are listed as they sit on the neck, top to bottom: üst tel (top), orta tel, alt tel (bottom, the 3-string course you play melodies on). Bozuk / Kara düzen is Sol · Re · La; bağlama düzeni is Re · Sol · La. If yours differs, set each string to the note your tuner shows.',
-tableSum:'One octave of perdeler on each string',fret:'Fret',open:'open',openStr:'open string',
-lgKoma:'◌ koma (↓ lower, ↑ higher)',lgStr:'Strings top to bottom',
-str:['top string (üst tel)','middle string (orta tel)','bottom string (alt tel)'],strS:['üst tel','orta tel','alt tel'],
+tunNote:'Strings are listed as they sit on the neck, top to bottom. The bottom string is the 3-string course you play melodies on. Bozuk (Kara) tuning is Sol · Re · La; bağlama tuning is Re · Sol · La. If yours differs, set each string to the note your tuner shows.',
+tableSum:'One octave of frets on each string',fret:'Fret',open:'open',openStr:'open string',
+lgKoma:'◌ microtone (↓ lower, ↑ higher)',lgStr:'Strings top to bottom',
+str:['top string','middle string','bottom string'],strS:['top string','middle string','bottom string'],
 west:'Western name',quarterDown:l=>`${l}, lowered by about a quarter tone`,quarterUp:l=>`${l}, raised by about a quarter tone`,
-centsAbove:(c,o)=>`About ${c} cents above the open ${o}.`,komaUse:'Koma perdeler sit between the half steps; makams like Uşşak, Hüseyni and Segah need them.',
-exTitle:'Tap any perde on the neck',exBody:"You'll hear it and see its name here. Filled circles are the natural notes Do Re Mi Fa Sol La Si; outlined ones are ♯ and ♭; dashed ones are koma perdeler.",
+centsAbove:(c,o)=>`About ${c} cents above the open ${o}.`,komaUse:'Microtone frets sit between the half steps; makams like Uşşak, Hüseyni and Segah need them.',
+exTitle:'Tap any fret on the neck',exBody:"You'll hear it and see its name here. Filled circles are the natural notes Do Re Mi Fa Sol La Si; outlined ones are ♯ and ♭; dashed ones are microtone frets.",
 ladderOn:'Play every note on',ladderGo:'Play up the string',
 tFlow:'Continuous',flowTitle:'Continuous learning',flowLearned:(a,b)=>`${a} of ${b} notes unlocked`,flowFindOn:s=>`Tap it on the ${s}.`,flowShow:'Show answer',flowAnswerIs:a=>`The answer is ${a}.`,flowNew:'New note',flowIntro:(n,p)=>`Meet ${n}. On your bağlama: ${p}. Listen, find it on the neck below, then carry on.`,flowGotIt:'Got it →',
-nameQ:'What note is the highlighted perde?',hearAgain:'Hear it again',next:'Next',yes:'Yes',not:n=>`Not ${n}. Try again.`,
-findQ:'Find this note on the neck',onThe:'on the',frets0:'frets',showMe:'Show me',yesFret:n=>`Yes, perde ${n}.`,alsoAt:' It also appears at the other ringed perde.',
+nameQ:'What note is the highlighted fret?',hearAgain:'Hear it again',next:'Next',yes:'Yes',not:n=>`Not ${n}. Try again.`,
+findQ:'Find this note on the neck',onThe:'on the',frets0:'frets',showMe:'Show me',yesFret:n=>n?`Yes, fret ${n}.`:'Yes, the open string.',alsoAt:' It also appears at the other ringed fret.',
 wrongStr:(a,b)=>`That's the ${a}. Look on the ${b}.`,thatIs:n=>`That's ${n}. Try again.`,
 readQ:'What is this note?',hear:'Hear it',nextNote:'Next note',countHint:n=>`Not ${n}. Count the lines and spaces from a note you know.`,
-playOn:p=>`Play it on the ${p} (ringed on the neck below).`,or:' or ',aboveFret:f=>`It's above perde ${f}; show more frets in Settings to see it.`,
+playOn:p=>`Play it on the ${p} (ringed on the neck below).`,or:' or ',aboveFret:f=>`It's above fret ${f}; show more frets in Settings to see it.`,
 noNotes:'No notes in this range. Change the staff range or the notes to practise.',
 cheat:'Cheat sheet: every note on the staff',
-cheatNote:'Lines, bottom to top: <b>Mi Sol Si Re Fa</b>. Spaces, bottom to top: <b>Fa La Do Mi</b>. Each line or space you climb is the next note name. ♯ raises a note a half step, ♭ lowers it; a ♭ with a slash is koma bemol (a little lower), a ♯ with one stroke is koma diyez (a little higher).',
+cheatNote:'Lines, bottom to top: <b>Mi Sol Si Re Fa</b>. Spaces, bottom to top: <b>Fa La Do Mi</b>. Each line or space you climb is the next note name. ♯ raises a note a half step, ♭ lowers it; a ♭ with a slash is a quarter-flat (a little lower), a ♯ with one stroke is a quarter-sharp (a little higher).',
 lesson:'Lesson',of:'of',play:'▶ Play',prev:'← Back',nextL:'Next lesson →',startQuiz:'Start the quiz →',
 check:'Check yourself',checkHow:'Get 3 right in a row to finish this lesson.',done:'Lesson complete!',inRow:n=>`${n} of 3 in a row`,
 orderQ:n=>`Which note comes after ${n}?`,orderNot:(n,a)=>`Not ${n}. After ${a} comes the next name in Do Re Mi Fa Sol La Si.`,
-lessons:[
-['The seven notes','Music uses just seven note names: <b>Do Re Mi Fa Sol La Si</b>. After Si comes Do again, one octave higher, and the cycle repeats all the way up the neck. Press Play to hear them climb, and watch where each one sits on your bağlama.'],
-['The staff and the Sol clef','Notes are written on the <b>staff</b> (porte): five lines and the four spaces between them. Bağlama music uses the <b>Sol clef</b>. Its curl wraps around the second line from the bottom, and that line is <b>Sol</b>. Each step up, from a line to the space above it or from a space to the line above it, is the next note name. Count from Sol to find the others.'],
-['The five lines','Notes sitting on the lines, bottom to top, are <b>Mi Sol Si Re Fa</b>. A way to remember it: every other note name, starting from Mi.'],
-['The four spaces','Notes sitting in the spaces, bottom to top, are <b>Fa La Do Mi</b>. Lines and spaces together climb Mi Fa Sol La Si Do Re Mi Fa.'],
-['Above and below the staff','Notes can go past the staff. <b>Re</b> hangs just under the bottom line; <b>Do</b> sits on a short extra line (ek çizgi) below. On top, <b>Sol</b> sits on the top line and <b>La</b> gets a short extra line above.'],
-['Put it all together','Now the whole staff, from Do below to La above. Read each note by finding the nearest note you know (Sol on line 2 is a good anchor) and counting steps.'],
-['The notes on your bağlama',''],
-['Sharps and flats','A <b>♯ (diyez)</b> before a note raises it a half step; a <b>♭ (bemol)</b> lowers it a half step. The sign is written just before the note head, on the same line or space. On the bağlama, Si♭ is the first perde of the La string.'],
-['Koma notes','Turkish music also uses notes <i>between</i> the half steps. <b>Koma bemol</b> (♭ with a slash) is a little lower than the note; <b>koma diyez</b> (♯ with one stroke) is a little higher. They are why the bağlama has extra perdeler. Si koma bemol, the second perde on the La string, gives makams like Uşşak and Hüseyni their sound.']],
-yourStrings:(a,b,c,list)=>`Your open strings are <b>${a}</b> (üst tel), <b>${b}</b> (orta tel) and <b>${c}</b> (alt tel). Each perde you press raises the note. Below are the natural notes on the üst tel: ${list}. Press Play and follow them on the neck.`,
-fretW:'perde',
 welcome:'Welcome! This course takes you from holding the bağlama to playing your first makam phrases. Each lesson is a few short, hands-on steps.',
 lv:(L,n,c,m)=>`Lv ${L} · ${n} · ${c}/${m} XP`,xpBar:'Level progress',
 lvNames:['Apprentice','Listener','Fret Finder','String Player','Bard','Minstrel','Master'],
@@ -420,12 +408,12 @@ fluent:n=>`Fluent answers (under 3 s): ${n}`,
 weakH:'Practise next',practise:'Practise these',weakNone:'Answer a few questions and your weakest notes will show up here.',
 focusOn:l=>`Practising: ${l}`,focusOff:'All notes',
 badgesH:'Badges',badgeNew:n=>`Badge earned: ${n}`,locked:'locked',
-bd:{first:['First steps','Finish a lesson.'],lessons:['Graduate','Finish every lesson.'],s10:['On a roll','Get 10 right in a row.'],s25:['Unstoppable','Get 25 right in a row.'],nat:['Naturals master','Master all seven natural notes.'],koma:['Koma explorer','Answer a koma note correctly.'],d5:['Regular','Meet the daily goal 5 days running.'],c100:['Centurion','Give 100 correct answers.'],speed:['Speed demon','Give 10 fluent answers in a row.'],chal:['Challenger','Score 100 in the timed challenge.']},
+bd:{first:['First steps','Finish a lesson.'],lessons:['Graduate','Finish every lesson.'],s10:['On a roll','Get 10 right in a row.'],s25:['Unstoppable','Get 25 right in a row.'],nat:['Naturals master','Master all seven natural notes.'],koma:['Microtone explorer','Answer a microtone note correctly.'],d5:['Regular','Meet the daily goal 5 days running.'],c100:['Centurion','Give 100 correct answers.'],speed:['Speed demon','Give 10 fluent answers in a row.'],chal:['Challenger','Score 100 in the timed challenge.']},
 chBtn:'Timed challenge (60 s)',chBest:n=>`Best ${n}`,chScore:'score',chDone:"Time's up!",chRes:(s,r,n)=>`${r} of ${n} right.`,chNew:'New best score!',chAgain:'Play again',chBack:'Back to practice',
 places:['line 2','a ledger line below the staff','line 4','a ledger line above the staff'],
 hint:(n,a,pl,k,up)=>`Not ${n}. ${a} is on ${pl}; this note is ${k} ${k>1?'steps':'step'} ${up?'above':'below'} it.`,
 hintOn:(n,a,pl)=>`Not ${n}. This note sits on ${pl}: that's ${a}.`,signHint:'Then read the sign in front of it: ♯ raises, ♭ lowers.',
-kb:'Keys: 1–7 or D R M F S L T to answer · Enter for next',lessonXp:'Lesson complete! +30 XP'},
+kb:'Keys: 1–7 or D R M F S L T to answer · Enter for next',lessonXp:'Lesson complete! +30 XP',xpU:'XP',presetB:'Bozuk (Kara) tuning: Sol · Re · La',presetG:'Bağlama tuning: Re · Sol · La'},
 tr:{title:'Bağlama nota öğretmeni',sub:'Uzun sap bağlama için Do‑Re‑Mi ile nota okumayı öğren: önce kısa dersler, sonra testler; her nota sap üzerinde gösterilir.',
 tLearn:'Dersler',tExploreS:'Sap',komaChip:'Koma ↓↑',neckH:'Bağlamanda',neckHint:'Dinlemek için bir perdeye dokun.',notesH:'Notalar',navPractice:'Alıştırma',navProgress:'İlerleme',navOptions:'Ayarlar',tRead:'Nota oku',tExplore:'Sapı keşfet',tName:'Adını bil',tFind:'Yerini bul',
 pick:'Çalışılacak notalar',inAcc:'♯ ve ♭ ekle',inKoma:'Koma ekle (↓ ↑)',
@@ -444,7 +432,7 @@ exTitle:'Saptaki herhangi bir perdeye dokun',exBody:'Sesini duyar, adını burad
 ladderOn:'Şu teldeki tüm notaları çal:',ladderGo:'Teli yukarı çal',
 tFlow:'Sürekli',flowTitle:'Sürekli öğrenme',flowLearned:(a,b)=>`${b} notadan ${a} tanesi açıldı`,flowFindOn:s=>`${s} üzerinde dokun.`,flowShow:'Cevabı göster',flowAnswerIs:a=>`Doğrusu: ${a}.`,flowNew:'Yeni nota',flowIntro:(n,p)=>`${n} ile tanış. Bağlamanda: ${p}. Dinle, aşağıdaki sapta bul ve devam et.`,flowGotIt:'Anladım →',
 nameQ:'İşaretli perde hangi nota?',hearAgain:'Tekrar dinle',next:'Sonraki',yes:'Doğru',not:n=>`${n} değil. Tekrar dene.`,
-findQ:'Bu notayı sapta bul',onThe:'',frets0:'perdeler',showMe:'Göster',yesFret:n=>`Doğru, ${n}. perde.`,alsoAt:' Halkalı diğer perdede de var.',
+findQ:'Bu notayı sapta bul',onThe:'',frets0:'perdeler',showMe:'Göster',yesFret:n=>n?`Doğru, ${n}. perde.`:'Doğru, açık tel.',alsoAt:' Halkalı diğer perdede de var.',
 wrongStr:(a,b)=>`Bu ${a}. ${b} üzerinde ara.`,thatIs:n=>`Bu ${n}. Tekrar dene.`,
 readQ:'Bu nota hangisi?',hear:'Dinle',nextNote:'Sonraki nota',countHint:n=>`${n} değil. Bildiğin bir notadan çizgi ve aralıkları say.`,
 playOn:p=>`Şurada çalınır: ${p} (aşağıda sapta halkalı).`,or:' veya ',aboveFret:f=>`${f}. perdenin üstünde; görmek için Ayarlar'dan daha fazla perde aç.`,
@@ -454,20 +442,8 @@ cheatNote:'Çizgiler, aşağıdan yukarı: <b>Mi Sol Si Re Fa</b>. Aralıklar, a
 lesson:'Ders',of:'/',play:'▶ Çal',prev:'← Geri',nextL:'Sonraki ders →',startQuiz:'Teste başla →',
 check:'Kendini dene',checkHow:'Dersi bitirmek için art arda 3 doğru yap.',done:'Ders tamam!',inRow:n=>`Art arda ${n} / 3`,
 orderQ:n=>`${n} notasından sonra hangisi gelir?`,orderNot:(n,a)=>`${n} değil. ${a} sonrasında Do Re Mi Fa Sol La Si sırasındaki bir sonraki nota gelir.`,
-lessons:[
-['Yedi nota','Müzikte yalnızca yedi nota adı vardır: <b>Do Re Mi Fa Sol La Si</b>. Si\'den sonra bir oktav yukarıda yine Do gelir ve bu döngü sap boyunca tekrar eder. Çal\'a bas, notaların yükselişini dinle ve bağlamanda nerede olduklarına bak.'],
-['Porte ve Sol anahtarı','Notalar <b>porte</b> üzerine yazılır: beş çizgi ve aralarındaki dört aralık. Bağlama müziği <b>Sol anahtarı</b> kullanır. Anahtarın kıvrımı aşağıdan ikinci çizgiyi sarar; o çizgi <b>Sol</b>\'dür. Çizgiden üstündeki aralığa ya da aralıktan üstündeki çizgiye her adım sıradaki notadır. Diğerlerini bulmak için Sol\'den say.'],
-['Beş çizgi','Çizgilerin üzerindeki notalar, aşağıdan yukarı: <b>Mi Sol Si Re Fa</b>. Akılda tutmak için: Mi\'den başlayarak birer atlayarak.'],
-['Dört aralık','Aralıklardaki notalar, aşağıdan yukarı: <b>Fa La Do Mi</b>. Çizgiler ve aralıklar birlikte Mi Fa Sol La Si Do Re Mi Fa diye yükselir.'],
-['Portenin altı ve üstü','Notalar portenin dışına da çıkar. <b>Re</b> en alt çizginin hemen altındadır; <b>Do</b> aşağıdaki kısa ek çizgidedir. Üstte <b>Sol</b> en üst çizginin üstünde durur, <b>La</b> ise üstteki kısa ek çizgidedir.'],
-['Hepsi bir arada','Şimdi aşağıdaki Do\'dan yukarıdaki La\'ya tüm porte. Her notayı bildiğin en yakın notayı bulup (2. çizgideki Sol iyi bir dayanaktır) adımları sayarak oku.'],
-['Bağlamandaki notalar',''],
-['Diyez ve bemol','Notanın önündeki <b>♯ (diyez)</b> onu yarım ses tizleştirir; <b>♭ (bemol)</b> yarım ses pesleştirir. İşaret, nota başının hemen önüne, aynı çizgi ya da aralığa yazılır. Bağlamada Si♭, La telinin 1. perdesidir.'],
-['Koma sesleri','Türk müziği yarım seslerin <i>arasındaki</i> sesleri de kullanır. <b>Koma bemol</b> (çizgili ♭) notadan biraz pestir; <b>koma diyez</b> (tek çizgili ♯) biraz tizdir. Bağlamadaki fazladan perdelerin sebebi budur. La telinin 2. perdesi olan Si koma bemol, Uşşak ve Hüseyni gibi makamlara rengini verir.']],
-yourStrings:(a,b,c,list)=>`Açık tellerin <b>${a}</b> (üst tel), <b>${b}</b> (orta tel) ve <b>${c}</b> (alt tel). Bastığın her perde sesi yükseltir. Aşağıda üst teldeki doğal notalar var: ${list}. Çal'a bas ve sapta takip et.`,
-fretW:'perde',
 welcome:'Hoş geldin! Bu kurs seni bağlamayı tutmaktan ilk makam cümlelerini çalmaya kadar götürür. Her ders birkaç kısa, uygulamalı adımdan oluşur.',
-lv:(L,n,c,m)=>`Sv ${L} · ${n} · ${c}/${m} XP`,xpBar:'Seviye ilerlemesi',
+lv:(L,n,c,m)=>`Sv ${L} · ${n} · ${c}/${m} puan`,xpBar:'Seviye ilerlemesi',
 lvNames:['Çırak','Dinleyen','Perde Bulan','Telci','Ozan','Âşık','Usta'],
 lvUp:(L,n)=>`Seviye atladın! Sv ${L}: ${n}`,
 goal:(n,g)=>`Bugün ${n}/${g}`,dayS:n=>`${n} günlük seri`,goalDone:n=>`Günlük hedef tamam! ${n} günlük seri`,
@@ -481,7 +457,7 @@ chBtn:'Süreli meydan okuma (60 sn)',chBest:n=>`En iyi ${n}`,chScore:'puan',chDo
 places:['2. çizgide','portenin altındaki ek çizgide','4. çizgide','portenin üstündeki ek çizgide'],
 hint:(n,a,pl,k,up)=>`${n} değil. ${a} ${pl}; bu nota ondan ${k} adım ${up?'yukarıda':'aşağıda'}.`,
 hintOn:(n,a,pl)=>`${n} değil. Bu nota ${pl}: yani ${a}.`,signHint:'Sonra önündeki işarete bak: ♯ tizleştirir, ♭ pesleştirir.',
-kb:'Tuşlar: 1–7 veya D R M F S L T ile cevapla · Enter ile sonraki',lessonXp:'Ders tamam! +30 XP'}};
+kb:'Tuşlar: 1–7 veya D R M F S L T ile cevapla · Enter ile sonraki',lessonXp:'Ders tamam! +30 puan',xpU:'puan',presetB:'Bozuk / Kara düzen: Sol · Re · La',presetG:'Bağlama düzeni: Re · Sol · La'}};
 const SEMI=[0,1,1.5,2,3,3.5,4,5,6,6.5,7,8,8.5,9,10,10.5,11];
 const PC=['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'];
 const LET=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'];
@@ -504,15 +480,15 @@ function fretInfo(open,n){
   const o=Math.floor(n/17),s=SEMI[n%17]+12*o,cents=s*100;
   if(Number.isInteger(s)){const pc=(open+s)%12,nm=PC[pc];return{n,s,cents,name:nm,short:nm,full:nm,kind:isNat(nm)?'nat':'acc',b:base(nm),let:LET[pc]};}
   const lo=(open+Math.floor(s))%12,hi=(lo+1)%12;
-  if(isNat(PC[hi]))return{n,s,cents,name:PC[hi]+'↓',short:PC[hi]+'↓',full:PC[hi]+' koma bemol',kind:'koma',b:PC[hi],let:LET[hi],dir:-1};
-  return{n,s,cents,name:PC[lo]+'↑',short:PC[lo]+'↑',full:PC[lo]+' koma diyez',kind:'koma',b:PC[lo],let:LET[lo],dir:1};
+  if(isNat(PC[hi]))return{n,s,cents,name:PC[hi]+'↓',short:PC[hi]+'↓',full:PC[hi]+(st.lang==='tr'?' koma bemol':' quarter-flat'),kind:'koma',b:PC[hi],let:LET[hi],dir:-1};
+  return{n,s,cents,name:PC[lo]+'↑',short:PC[lo]+'↑',full:PC[lo]+(st.lang==='tr'?' koma diyez':' quarter-sharp'),kind:'koma',b:PC[lo],let:LET[lo],dir:1};
 }
 const west=f=>f.kind!=='koma'?f.let:f.dir<0?t('quarterDown',f.let):t('quarterUp',f.let);
 const lvlOk=f=>f.kind==='nat'||(f.kind==='acc'&&st.acc)||(f.kind==='koma'&&st.koma);
 const natOnly=()=>!st.acc&&!st.koma;
 const col=b=>`var(--${b})`;
 const freq=(open,cents)=>220*2**((open-9)/12)*2**(cents/1200);
-const fretTxt=n=>n?(st.lang==='tr'?`${n}. perde`:`perde ${n}`):t('openStr');
+const fretTxt=n=>n?(st.lang==='tr'?`${n}. perde`:`fret ${n}`):t('openStr');
 
 /* ---------- audio: Karplus-Strong pluck, two strings per course ---------- */
 let ac;
@@ -687,7 +663,7 @@ function hintFor(it,given){
   const a=ANCH.reduce((p,c)=>Math.abs(c-it.idx)<Math.abs(p-it.idx)?c:p),k=Math.abs(it.idx-a),an=NAT[a%7],pl=t('places')[ANCH.indexOf(a)];
   return (k?t('hint',given,an,pl,k,it.idx>a):t('hintOn',given,an,pl))+(it.acc?' '+t('signHint'):'');
 }
-const gain=r=>r&&r.xp?` +${r.xp} XP${r.mult>1?` ×${r.mult}`:''}${r.fl?' · '+t('fast'):''}`:'';
+const gain=r=>r&&r.xp?` +${r.xp} ${t('xpU')}${r.mult>1?` ×${r.mult}`:''}${r.fl?' · '+t('fast'):''}`:'';
 const nextReady=()=>{const n=$('next');if(n){n.classList.add('rdy');n.focus({preventScroll:true})}};
 const tq=[];let tb=0;
 function toast(m){tq.push(m);if(!tb)nextToast()}
@@ -863,7 +839,7 @@ function fitClefs(){document.querySelectorAll('.clefbox').forEach(gr=>{const tx=
 new MutationObserver(fitClefs).observe(play,{childList:true,subtree:true});document.fonts?.ready.then(fitClefs);
 play.addEventListener('toggle',fitClefs,true);
 function where(mid){return Object.keys(marks).filter(i=>{const m=marks[i];return 60+st.tun[m.si]+m.f.s===mid})}
-function placesTxt(mid){const w=where(mid);return {w,txt:w.map(i=>{const m=marks[i];return `${t('strS')[m.si]} ${m.f.n?(st.lang==='tr'?m.f.n+'. perde':'perde '+m.f.n):t('open')}`}).join(t('or'))}}
+function placesTxt(mid){const w=where(mid);return {w,txt:w.map(i=>{const m=marks[i];return `${t('strS')[m.si]} ${m.f.n?(st.lang==='tr'?m.f.n+'. perde':'fret '+m.f.n):t('open')}`}).join(t('or'))}}
 
 /* ---------- read notes ---------- */
 function newRead(){
@@ -918,12 +894,12 @@ const natsOn=(si,mx=10)=>{const o=[];for(let n=0;n<=mx;n++)if(fretInfo(st.tun[si
 const findOn=(si,name)=>{for(let n=0;n<=17;n++)if(fretInfo(st.tun[si],n).name===name)return itemAt(si,n);return null};
 const P=(si,name,d=1)=>({n:findOn(si,name)||findOn(0,name)||findOn(1,name)||findOn(2,name),d}),Q=(idx,d=1,acc=0)=>({n:N(idx,acc),d});
 const SN=si=>t('strS')[si],opn=si=>PC[st.tun[si]];
-const fr=n=>st.lang==='tr'?`${n}. perde`:`perde ${n}`;
+const fr=n=>st.lang==='tr'?`${n}. perde`:`fret ${n}`;
 const UI={
   all:E('All lessons','Tüm dersler'),cont:E('Continue','Devam'),finish:E('Finish lesson','Dersi bitir'),start:E('Start','Başla'),
   resume:E('Pick up where you left off','Kaldığın yerden devam et'),next:E('Up next','Sıradaki'),allDone:E('You finished every lesson. Keep your skills sharp in Practice.','Tüm dersleri bitirdin. Becerilerini Alıştırma bölümünde taze tut.'),
   steps:n=>E(`${n} steps`,`${n} adım`),of:(a,b)=>E(`${a} of ${b} lessons done`,`${b} dersten ${a} tanesi bitti`),stepOf:(a,b)=>E(`Step ${a} of ${b}`,`Adım ${a} / ${b}`),
-  done:E('Lesson complete!','Ders tamam!'),xp:E('+40 XP','+40 XP'),nextL:E('Next lesson →','Sonraki ders →'),again:E('Again','Tekrar'),
+  done:E('Lesson complete!','Ders tamam!'),xp:E('+40 XP','+40 puan'),nextL:E('Next lesson →','Sonraki ders →'),again:E('Again','Tekrar'),
   play:E('▶ Play','▶ Çal'),listen:E('▶ Listen','▶ Dinle'),along:E('▶ Play along','▶ Birlikte çal'),stop:E('■ Stop','■ Durdur'),hear:E('Hear it','Dinle'),
   tempo:E('Tempo','Tempo'),guide:E('Guide melody','Yol gösteren melodi'),played:E('I played it ✓','Çaldım ✓'),
   alongHint:E('After a one-bar count-in, play each note as the cursor reaches it. Start slow; raise the tempo when it feels easy.','Bir ölçülük sayımdan sonra imleç her notaya geldiğinde onu çal. Yavaş başla; rahatladıkça tempoyu artır.'),
@@ -931,7 +907,7 @@ const UI={
   tapPad:E('TAP','VUR'),tapStart:E('▶ Start','▶ Başla'),tapKey:E('Tap the pad or press Space.','Düğmeye dokun ya da Boşluk tuşuna bas.'),
   countIn:E('Count-in…','Sayım…'),tapGo:E('Now!','Şimdi!'),
   tapRes:(h,n)=>E(`${h} of ${n} on time.`,`${n} vuruştan ${h} tanesi zamanında.`),tapPass:E('Great timing!','Harika zamanlama!'),tapFail:E('Try again: listen to the click and tap with it, not after it.','Tekrar dene: tıkı dinle ve ondan sonra değil, onunla birlikte vur.'),
-  tapTry:E('Tap the right perde on the neck below.','Aşağıdaki sapta doğru perdeye dokun.'),
+  tapTry:E('Tap the right fret on the neck below.','Aşağıdaki sapta doğru perdeye dokun.'),
   tapWrong:(a,b)=>E(`That's ${a} on the ${b}. Try again.`,`Bu, ${b} üzerinde ${a}. Tekrar dene.`),tapWrongS:b=>E(`Wrong string: look on the ${b}.`,`Yanlış tel: ${b} üzerinde ara.`),
   tapHint:n=>E(`Hint: it's ${n?fr(n):'the open string'}.`,`İpucu: ${n?fr(n):'açık tel'}.`),tapOk:(a,n)=>E(`Yes! ${a} is ${n?fr(n):'the open string'}.`,`Evet! ${a}, ${n?fr(n):'açık tel'}.`),
   drill:n=>E(`Name the note. Get ${n} right in a row.`,`Notayı bil. Art arda ${n} doğru yap.`),row:(a,b)=>E(`${a} of ${b} in a row`,`Art arda ${a} / ${b}`),
@@ -947,33 +923,33 @@ function LES(){
   const vals=[Q(5,4),Q(5,2),Q(5,1),Q(5,.5)];
   const ry=(on,bar)=>{const r=[];on.forEach((x,k)=>r.push(Q(5,(k<on.length-1?on[k+1]:Math.ceil((x+.01)/bar)*bar)-x)));return r};
   const tapsU=u.slice(1).map(it=>({k:'tap',t:E(`Find ${it.name} on the ${MN}.`,`${cap(MN)} üzerinde ${it.name} notasını bul.`),target:it}));
-  const tun=st.tun.join(),TN=tun==='7,2,9'?'Bozuk / Kara düzen':tun==='2,7,9'?E('bağlama düzeni','bağlama düzeni'):E('your tuning','senin düzenin');
+  const tun=st.tun.join(),TN=tun==='7,2,9'?E('Bozuk (Kara) tuning','Bozuk / Kara düzen'):tun==='2,7,9'?E('bağlama tuning','bağlama düzeni'):E('your tuning','senin düzenin');
   return [
   {id:'strings',u:'ready',h:E('Meet the strings','Tellerle tanış'),steps:[
-    {k:'say',t:E(`Your bağlama has three groups of strings, called courses: the üst tel (top), orta tel (middle) and alt tel (bottom). You play each course as if it were one string. The alt tel, the 3-string course at the bottom, carries most melodies.`,`Bağlamanın üç tel grubu vardır: üst tel, orta tel ve alt tel. Her grubu tek bir tel gibi çalarsın. Melodilerin çoğu en alttaki 3 telli grupta, alt telde çalınır.`),neck:opens},
+    {k:'say',t:E(`Your bağlama has three groups of strings, called courses: the top, middle and bottom courses. You play each course as if it were one string. The bottom course, with three strings, carries most melodies.`,`Bağlamanın üç tel grubu vardır: üst tel, orta tel ve alt tel. Her grubu tek bir tel gibi çalarsın. Melodilerin çoğu en alttaki 3 telli grupta, alt telde çalınır.`),neck:opens},
     {k:'listen',t:E(`Listen to the three open courses, top to bottom: ${O.join(', ')}.`,`Üç açık teli yukarıdan aşağıya dinle: ${O.join(', ')}.`),seq:opens.map(n=>({n,d:2})),bpm:80},
-    {k:'tap',t:E(`Tap the open orta tel: the middle course, nothing pressed.`,`Açık orta tele dokun: ortadaki tel, hiçbir perdeye basmadan.`),target:opens[1]},
-    {k:'tap',t:E(`Now tap the open alt tel.`,`Şimdi açık alt tele dokun.`),target:opens[2]},
-    {k:'mc',t:E(`Which course is tuned to ${O[0]}?`,`Hangi tel ${O[0]} notasına akort edilir?`),opts:[E('Üst tel','Üst tel'),E('Orta tel','Orta tel'),E('Alt tel','Alt tel')],ok:0,why:E(`The üst tel is ${O[0]}, the orta tel ${O[1]}, the alt tel ${O[2]}.`,`Üst tel ${O[0]}, orta tel ${O[1]}, alt tel ${O[2]}.`)}]},
+    {k:'tap',t:E(`Tap the open middle string, with nothing pressed.`,`Açık orta tele dokun: ortadaki tel, hiçbir perdeye basmadan.`),target:opens[1]},
+    {k:'tap',t:E(`Now tap the open bottom string.`,`Şimdi açık alt tele dokun.`),target:opens[2]},
+    {k:'mc',t:E(`Which course is tuned to ${O[0]}?`,`Hangi tel ${O[0]} notasına akort edilir?`),opts:[E('Top string','Üst tel'),E('Middle string','Orta tel'),E('Bottom string','Alt tel')],ok:0,why:E(`The top string is ${O[0]}, the middle string ${O[1]}, the bottom string ${O[2]}.`,`Üst tel ${O[0]}, orta tel ${O[1]}, alt tel ${O[2]}.`)}]},
   {id:'hold',u:'ready',h:E('Hold it and strike','Tut ve vur'),steps:[
     {k:'check',t:E('Get into position. Tick each one as you do it.','Pozisyonunu al. Yaptıkça her birini işaretle.'),items:[
       E('Sit upright, with the bowl resting on your right thigh.','Dik otur; gövdeyi sağ bacağının üstüne yasla.'),
       E('Point the neck slightly upward.','Sapı hafifçe yukarı doğru tut.'),
-      E('Left thumb behind the neck; fingers curve over the perdeler.','Sol başparmak sapın arkasında; parmaklar perdelerin üstünde kavis yapsın.'),
-      E('Hold the tezene between right thumb and index finger, only the tip showing.','Tezeneyi sağ başparmak ile işaret parmağı arasında tut; sadece ucu görünsün.'),
+      E('Left thumb behind the neck; fingers curve over the frets.','Sol başparmak sapın arkasında; parmaklar perdelerin üstünde kavis yapsın.'),
+      E('Hold the pick between right thumb and index finger, only the tip showing.','Tezeneyi sağ başparmak ile işaret parmağı arasında tut; sadece ucu görünsün.'),
       E('Keep the right wrist loose: the stroke comes from the wrist.','Sağ bileğin gevşek olsun: vuruş bilekten gelir.')]},
-    {k:'mc',t:E('A down stroke moves the tezene…','Aşağı vuruşta tezene…'),opts:[E('toward the floor','yere doğru gider'),E('toward your face','yüzüne doğru gider')],ok:0,why:E('Down strokes go toward the floor, up strokes come back. Most beats start with a down stroke.','Aşağı vuruş yere doğru, yukarı vuruş geri gelir. Vuruşların çoğu aşağı vuruşla başlar.')},
+    {k:'mc',t:E('A down stroke moves the pick…','Aşağı vuruşta tezene…'),opts:[E('toward the floor','yere doğru gider'),E('toward your face','yüzüne doğru gider')],ok:0,why:E('Down strokes go toward the floor, up strokes come back. Most beats start with a down stroke.','Aşağı vuruş yere doğru, yukarı vuruş geri gelir. Vuruşların çoğu aşağı vuruşla başlar.')},
     {k:'rhythm',t:E('Strike the open strings with a down stroke on every click, and tap the pad at the same moment.','Her tıkta açık tellere aşağı vuruş yap ve aynı anda düğmeye bas.'),ts:'4/4',bpm:66,on:[0,1,2,3,4,5,6,7]}]},
   {id:'tune',u:'ready',h:E('Tune your bağlama','Bağlamanı akort et'),steps:[
-    {k:'say',t:E(`In ${tx(TN)} the courses are tuned ${O.join(' · ')} (üst · orta · alt). Turn a burgu (peg) slowly while the string rings, and stop when it matches the reference. A clip-on tuner works too.`,`${cap(tx(TN))} ile teller ${O.join(' · ')} (üst · orta · alt) olarak akort edilir. Tel çınlarken burguyu yavaşça çevir ve referans sesle aynı olunca dur. Mandallı akort aleti de işini görür.`),neck:opens},
+    {k:'say',t:E(`In ${tx(TN)} the courses are tuned ${O.join(' · ')} (top · middle · bottom). Turn a peg slowly while the string rings, and stop when it matches the reference. A clip-on tuner works too.`,`${cap(tx(TN))} ile teller ${O.join(' · ')} (üst · orta · alt) olarak akort edilir. Tel çınlarken burguyu yavaşça çevir ve referans sesle aynı olunca dur. Mandallı akort aleti de işini görür.`),neck:opens},
     {k:'tune',t:E('Play each reference, match your string to it, then tick it. The octave you hear may differ from your strings; match the note name.','Her referansı çal, telini ona uydur ve işaretle. Duyduğun oktav tellerinden farklı olabilir; nota adını eşleştir.')},
-    {k:'mc',t:E('You turn a burgu and the note rises. What happened to the string?','Burguyu çevirdin ve ses inceldi. Tele ne oldu?'),opts:[E('It got tighter','Gerildi'),E('It got looser','Gevşedi')],ok:0,why:E('Tighter strings sound higher (tiz); looser strings sound lower (pes).','Gergin tel tiz, gevşek tel pes ses verir.')}]},
+    {k:'mc',t:E('You turn a peg and the note rises. What happened to the string?','Burguyu çevirdin ve ses inceldi. Tele ne oldu?'),opts:[E('It got tighter','Gerildi'),E('It got looser','Gevşedi')],ok:0,why:E('Tighter strings sound higher; looser strings sound lower.','Gergin tel tiz, gevşek tel pes ses verir.')}]},
   {id:'notes7',u:'read',h:E('The seven notes','Yedi nota'),steps:[
     {k:'say',t:E('Music uses seven note names: Do Re Mi Fa Sol La Si. After Si comes Do again, one octave higher.','Müzikte yedi nota adı vardır: Do Re Mi Fa Sol La Si. Si\'den sonra bir oktav yukarıda yine Do gelir.'),notes:[0,1,2,3,4,5,6,7].map(i=>N(i))},
     {k:'listen',t:E('Listen to them climb.','Yükselişlerini dinle.'),seq:[0,1,2,3,4,5,6,7].map(i=>Q(i,1)),bpm:100},
     {k:'order',need:3}]},
   {id:'staff',u:'read',h:E('The staff and the Sol clef','Porte ve Sol anahtarı'),steps:[
-    {k:'say',t:E('Notes sit on the staff (porte): five lines and four spaces. The Sol clef curls round the second line from the bottom, and that line is Sol. Each step up, line to space or space to line, is the next note name.','Notalar porteye yazılır: beş çizgi, dört aralık. Sol anahtarı aşağıdan ikinci çizgiyi sarar; o çizgi Sol\'dür. Çizgiden aralığa ya da aralıktan çizgiye her adım sıradaki notadır.'),notes:[N(4)],hl:'sol'},
+    {k:'say',t:E('Notes sit on the staff: five lines and four spaces. The Sol clef curls round the second line from the bottom, and that line is Sol. Each step up, line to space or space to line, is the next note name.','Notalar porteye yazılır: beş çizgi, dört aralık. Sol anahtarı aşağıdan ikinci çizgiyi sarar; o çizgi Sol\'dür. Çizgiden aralığa ya da aralıktan çizgiye her adım sıradaki notadır.'),notes:[N(4)],hl:'sol'},
     {k:'drill',pool:[3,4,5].map(i=>N(i)),need:3}]},
   {id:'lines',u:'read',h:E('Lines and spaces','Çizgiler ve aralıklar'),steps:[
     {k:'say',t:E('On the lines, bottom to top: Mi Sol Si Re Fa.','Çizgilerde, aşağıdan yukarı: Mi Sol Si Re Fa.'),notes:lines,hl:'lines'},
@@ -981,25 +957,25 @@ function LES(){
     {k:'say',t:E('In the spaces, bottom to top: Fa La Do Mi.','Aralıklarda, aşağıdan yukarı: Fa La Do Mi.'),notes:spaces,hl:'spaces'},
     {k:'drill',pool:spaces,need:3}]},
   {id:'ledger',u:'read',h:E('Above and below the staff','Portenin altı ve üstü'),steps:[
-    {k:'say',t:E('Re hangs under the bottom line; Do sits on a short extra line (ek çizgi) below. Above, Sol sits on the top line and La gets its own extra line.','Re en alt çizginin altındadır; Do aşağıdaki kısa ek çizgidedir. Üstte Sol en üst çizginin üstünde, La ise kendi ek çizgisindedir.'),notes:[0,1,11,12].map(i=>N(i))},
+    {k:'say',t:E('Re hangs under the bottom line; Do sits on a short extra line (a ledger line) below. Above, Sol sits on the top line and La gets its own extra line.','Re en alt çizginin altındadır; Do aşağıdaki kısa ek çizgidedir. Üstte Sol en üst çizginin üstünde, La ise kendi ek çizgisindedir.'),notes:[0,1,11,12].map(i=>N(i))},
     {k:'drill',pool:[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>N(i)),need:4}]},
   {id:'values',u:'rhythm',h:E('How long a note lasts','Nota süreleri'),steps:[
-    {k:'say',t:E('The shape of a note tells you how long to hold it, counted in beats: whole note (birlik) 4, half note (ikilik) 2, quarter note (dörtlük) 1, eighth note (sekizlik) ½.','Notanın şekli ne kadar süreceğini vuruşla söyler: birlik 4, ikilik 2, dörtlük 1, sekizlik yarım vuruş.'),seq:vals,names:false},
+    {k:'say',t:E('The shape of a note tells you how long to hold it, counted in beats: whole note 4, half note 2, quarter note 1, eighth note ½.','Notanın şekli ne kadar süreceğini vuruşla söyler: birlik 4, ikilik 2, dörtlük 1, sekizlik yarım vuruş.'),seq:vals,names:false},
     {k:'listen',t:E('Hear each one against the click: one whole, two halves, four quarters, eight eighths.','Her birini tıkla birlikte dinle: bir birlik, iki ikilik, dört dörtlük, sekiz sekizlik.'),seq:[Q(5,4),Q(5,2),Q(5,2),Q(5,1),Q(5,1),Q(5,1),Q(5,1),...Array(8).fill(0).map(()=>Q(5,.5))],ts:'4/4',bpm:80},
-    {k:'mc',t:E('How many beats does a half note (ikilik) last?','İkilik nota kaç vuruş sürer?'),opts:['1','2','4'],ok:1,why:E('A half note is half of a whole note: 2 beats.','İkilik, birliğin yarısıdır: 2 vuruş.')},
+    {k:'mc',t:E('How many beats does a half note last?','İkilik nota kaç vuruş sürer?'),opts:['1','2','4'],ok:1,why:E('A half note is half of a whole note: 2 beats.','İkilik, birliğin yarısıdır: 2 vuruş.')},
     {k:'mc',t:E('Which is the shortest?','Hangisi en kısadır?'),opts:[E('Whole note','Birlik'),E('Quarter note','Dörtlük'),E('Eighth note','Sekizlik')],ok:2,why:E('An eighth note lasts half a beat, the shortest here.','Sekizlik yarım vuruş sürer; buradaki en kısa nota.')}]},
   {id:'count',u:'rhythm',h:E('Counting bars','Ölçü saymak'),steps:[
-    {k:'say',t:E('The time signature says how many beats fill each bar (ölçü). 4/4 has four quarter beats; 2/4 has two. Bar lines separate the bars.','Ölçü rakamı her ölçüde kaç vuruş olduğunu söyler. 4/4\'te dört dörtlük, 2/4\'te iki vuruş vardır. Ölçü çizgileri ölçüleri ayırır.'),seq:ry([0,1,2,4,5,6,7],4),ts:'4/4',names:false},
+    {k:'say',t:E('The time signature says how many beats fill each bar. 4/4 has four quarter beats; 2/4 has two. Bar lines separate the bars.','Ölçü rakamı her ölçüde kaç vuruş olduğunu söyler. 4/4\'te dört dörtlük, 2/4\'te iki vuruş vardır. Ölçü çizgileri ölçüleri ayırır.'),seq:ry([0,1,2,4,5,6,7],4),ts:'4/4',names:false},
     {k:'rhythm',t:E('Tap this rhythm in 4/4: quarter, quarter, half · four quarters.','Bu ritmi 4/4\'te vur: dörtlük, dörtlük, ikilik · dört dörtlük.'),ts:'4/4',bpm:72,on:[0,1,2,4,5,6,7]},
     {k:'rhythm',t:E('Now 2/4 with eighths: two eighths take one beat.','Şimdi sekizliklerle 2/4: iki sekizlik bir vuruş eder.'),ts:'2/4',bpm:63,on:[0,.5,1,2,3,4,4.5,5,5.5,6]},
     {k:'mc',t:E('In 2/4, how many quarter notes fill one bar?','2/4\'te bir ölçüyü kaç dörtlük doldurur?'),opts:['2','3','4'],ok:0,why:E('2/4 means two quarter-note beats per bar.','2/4, her ölçüde iki dörtlük vuruş demektir.')}]},
-  {id:'aksak',u:'rhythm',h:E('Aksak rhythm: 9/8','Aksak ritim: 9/8'),steps:[
-    {k:'say',t:E('Many türküler use aksak ("limping") rhythms. 9/8 is counted in eighths grouped 2+2+2+3: one-two, one-two, one-two, one-two-three. The last beat is longer.','Birçok türkü aksak ritim kullanır. 9/8, 2+2+2+3 şeklinde gruplanmış sekizliklerle sayılır: bir-iki, bir-iki, bir-iki, bir-iki-üç. Son vuruş daha uzundur.'),seq:[Q(5,1),Q(5,1),Q(5,1),Q(5,1.5)],ts:'9/8',names:false},
+  {id:'aksak',u:'rhythm',h:E('Uneven rhythm: 9/8','Aksak ritim: 9/8'),steps:[
+    {k:'say',t:E('Many Turkish folk songs use uneven, "limping" rhythms. 9/8 is counted in eighths grouped 2+2+2+3: one-two, one-two, one-two, one-two-three. The last beat is longer.','Birçok türkü aksak ritim kullanır. 9/8, 2+2+2+3 şeklinde gruplanmış sekizliklerle sayılır: bir-iki, bir-iki, bir-iki, bir-iki-üç. Son vuruş daha uzundur.'),seq:[Q(5,1),Q(5,1),Q(5,1),Q(5,1.5)],ts:'9/8',names:false},
     {k:'listen',t:E('Listen to two bars. Feel the long last beat.','İki ölçü dinle. Uzun son vuruşu hisset.'),seq:[Q(5,1),Q(5,1),Q(5,1),Q(5,1.5),Q(5,1),Q(5,1),Q(5,1),Q(5,1.5)],ts:'9/8',bpm:84},
     {k:'rhythm',t:E('Tap the start of each group: short, short, short, long.','Her grubun başını vur: kısa, kısa, kısa, uzun.'),ts:'9/8',bpm:76,on:[0,1,2,3,4.5,5.5,6.5,7.5]},
-    {k:'mc',t:E('How is this 9/8 grouped?','Bu 9/8 nasıl gruplanır?'),opts:['2+2+2+3','3+3+3','4+5'],ok:0,why:E('2+2+2+3 is the most common aksak 9/8.','2+2+2+3, en yaygın aksak 9/8\'dir.')}]},
+    {k:'mc',t:E('How is this 9/8 grouped?','Bu 9/8 nasıl gruplanır?'),opts:['2+2+2+3','3+3+3','4+5'],ok:0,why:E('2+2+2+3 is the most common uneven 9/8.','2+2+2+3, en yaygın aksak 9/8\'dir.')}]},
   {id:'utel',u:'play',h:E(`Notes on the ${MN}`,`${cap(MN)} notaları`),steps:[
-    {k:'say',t:E(`On the ${MN} (open ${O[ML]}) the natural notes are ${u.map(i=>`${i.name} (${i.n?fr(i.n):t('open')})`).join(', ')}. Press just behind the perde, not on top of it.`,`${cap(MN)} (açık ${O[ML]}) üzerindeki doğal notalar: ${u.map(i=>`${i.name} (${i.n?fr(i.n):t('open')})`).join(', ')}. Perdenin hemen gerisine bas, üstüne değil.`),notes:u,neck:u},
+    {k:'say',t:E(`On the ${MN} (open ${O[ML]}) the natural notes are ${u.map(i=>`${i.name} (${i.n?fr(i.n):t('open')})`).join(', ')}. Press just behind the fret, not on top of it.`,`${cap(MN)} (açık ${O[ML]}) üzerindeki doğal notalar: ${u.map(i=>`${i.name} (${i.n?fr(i.n):t('open')})`).join(', ')}. Perdenin hemen gerisine bas, üstüne değil.`),notes:u,neck:u},
     {k:'listen',t:E('Hear them on your bağlama, up and back down.','Bağlamanda yukarı ve aşağı dinle.'),seq:[...u,...u.slice(0,-1).reverse()].map(n=>({n,d:1})),bpm:84},
     ...tapsU,
     {k:'drill',pool:u,need:3}]},
@@ -1015,23 +991,23 @@ function LES(){
     {k:'say',t:E('Same notes, different lengths. Hold halves for two beats; play two eighths in one beat with down-up strokes.','Aynı notalar, farklı süreler. İkilikleri iki vuruş tut; bir vuruştaki iki sekizliği aşağı-yukarı vuruşla çal.')},
     {k:'along',seq:[P(ML,'La'),P(ML,'Si'),P(ML,'Do',2),P(ML,'Si'),P(ML,'Do'),P(ML,'Re',2),P(ML,'Mi'),P(ML,'Re',.5),P(ML,'Do',.5),P(ML,'Si'),P(ML,'Do'),P(ML,'La',4)],ts:'4/4',bpm:60}]},
   {id:'sharps',u:'turk',h:E('Sharps and flats','Diyez ve bemol'),steps:[
-    {k:'say',t:E('A ♯ (diyez) raises a note a half step; a ♭ (bemol) lowers it. The sign sits just before the note head.','♯ (diyez) notayı yarım ses tizleştirir; ♭ (bemol) pesleştirir. İşaret nota başının hemen önündedir.'),notes:[N(3,1),N(7,1),N(6,-1),N(9,-1)]},
+    {k:'say',t:E('A ♯ (sharp) raises a note a half step; a ♭ (flat) lowers it. The sign sits just before the note head.','♯ (diyez) notayı yarım ses tizleştirir; ♭ (bemol) pesleştirir. İşaret nota başının hemen önündedir.'),notes:[N(3,1),N(7,1),N(6,-1),N(9,-1)]},
     {k:'listen',t:E('Hear Si, then Si♭, then La: each a little lower.','Si, sonra Si♭, sonra La: her biri biraz daha pes.'),seq:[P(ML,'Si',2),P(ML,'Si♭',2),P(ML,'La',2)],bpm:80},
     ...['Si♭','Do♯'].map(nm=>findOn(ML,nm)).filter(Boolean).map(it=>({k:'tap',t:E(`Find ${it.name} on the ${MN}.`,`${cap(MN)} üzerinde ${it.name} notasını bul.`),target:it})),
     {k:'drill',pool:[N(3,1),N(7,1),N(6,-1),N(9,-1),N(5),N(6)],need:3}]},
-  {id:'koma',u:'turk',h:E('Koma notes','Koma sesleri'),steps:[
-    {k:'say',t:E('Turkish music also uses notes between the half steps. Koma bemol (♭ with a slash) is a little lower; koma diyez (♯ with one stroke) a little higher. That is why your bağlama has extra perdeler.','Türk müziği yarım seslerin arasındaki sesleri de kullanır. Koma bemol (çizgili ♭) biraz pes, koma diyez (tek çizgili ♯) biraz tizdir. Bağlamandaki fazladan perdelerin sebebi budur.'),notes:[N(6,-.5),N(9,-.5),N(3,.5),N(7,.5)]},
-    {k:'listen',t:E('Compare Si, Si koma bemol and Si♭: three different notes.','Si, Si koma bemol ve Si♭\'i karşılaştır: üç farklı ses.'),seq:[P(ML,'Si',2),P(ML,'Si↓',2),P(ML,'Si♭',2)],bpm:70},
-    ...['Si↓'].map(nm=>findOn(ML,nm)).filter(Boolean).map(it=>({k:'tap',t:E(`Find Si koma bemol (Si↓) on the ${MN}.`,`${cap(MN)} üzerinde Si koma bemolü (Si↓) bul.`),target:it})),
-    {k:'mc',t:E('Which sign means koma bemol?','Hangi işaret koma bemoldür?'),opts:[E('♭ with a slash','Çizgili ♭'),E('♯ with one stroke','Tek çizgili ♯'),E('Plain ♭','Düz ♭')],ok:0,why:E('The slashed flat is koma bemol: lower by about a koma, less than a ♭.','Çizgili bemol koma bemoldür: ♭\'den daha az, yaklaşık bir koma pes.')}]},
+  {id:'koma',u:'turk',h:E('Microtones','Koma sesleri'),steps:[
+    {k:'say',t:E('Turkish music also uses notes between the half steps. The quarter-flat (♭ with a slash) is a little lower; the quarter-sharp (♯ with one stroke) a little higher. That is why your bağlama has extra frets.','Türk müziği yarım seslerin arasındaki sesleri de kullanır. Koma bemol (çizgili ♭) biraz pes, koma diyez (tek çizgili ♯) biraz tizdir. Bağlamandaki fazladan perdelerin sebebi budur.'),notes:[N(6,-.5),N(9,-.5),N(3,.5),N(7,.5)]},
+    {k:'listen',t:E('Compare Si, Si quarter-flat and Si♭: three different notes.','Si, Si koma bemol ve Si♭\'i karşılaştır: üç farklı ses.'),seq:[P(ML,'Si',2),P(ML,'Si↓',2),P(ML,'Si♭',2)],bpm:70},
+    ...['Si↓'].map(nm=>findOn(ML,nm)).filter(Boolean).map(it=>({k:'tap',t:E(`Find Si quarter-flat (Si↓) on the ${MN}.`,`${cap(MN)} üzerinde Si koma bemolü (Si↓) bul.`),target:it})),
+    {k:'mc',t:E('Which sign means quarter-flat?','Hangi işaret koma bemoldür?'),opts:[E('♭ with a slash','Çizgili ♭'),E('♯ with one stroke','Tek çizgili ♯'),E('Plain ♭','Düz ♭')],ok:0,why:E('The slashed flat is the quarter-flat: a little lower, but less than a ♭.','Çizgili bemol koma bemoldür: ♭\'den daha az, yaklaşık bir koma pes.')}]},
   {id:'ussak',u:'turk',h:E('Your first makam: Uşşak','İlk makamın: Uşşak'),steps:[
-    {k:'say',t:E('A makam is a scale plus a way of moving through it. Uşşak on La: La, Si koma bemol, Do, Re, then Mi, Fa, Sol, La. It usually comes home (karar) to La.','Makam, bir dizi ve onda dolaşma biçimidir. La\'da Uşşak: La, Si koma bemol, Do, Re, sonra Mi, Fa, Sol, La. Genellikle La\'da karar verir.'),notes:[N(5),N(6,-.5),N(7),N(8),N(9),N(10),N(11),N(12)]},
+    {k:'say',t:E('A makam is a scale plus a way of moving through it. Uşşak on La: La, Si quarter-flat, Do, Re, then Mi, Fa, Sol, La. It usually comes home to La.','Makam, bir dizi ve onda dolaşma biçimidir. La\'da Uşşak: La, Si koma bemol, Do, Re, sonra Mi, Fa, Sol, La. Genellikle La\'da karar verir.'),notes:[N(5),N(6,-.5),N(7),N(8),N(9),N(10),N(11),N(12)]},
     {k:'listen',t:E(`Hear the Uşşak scale on the ${MN}.`,`${cap(MN)} üzerinde Uşşak dizisini dinle.`),seq:['La','Si↓','Do','Re','Mi','Fa','Sol','La'].map((nm,k)=>k===7?{n:itemAt(ML,17),d:2}:P(ML,nm)),bpm:88},
     {k:'along',t:E('A short Uşşak phrase that settles on La.','La\'da karar veren kısa bir Uşşak cümlesi.'),seq:[P(ML,'La',.5),P(ML,'Si↓',.5),P(ML,'Do',.5),P(ML,'Re',.5),P(ML,'Do',.5),P(ML,'Si↓',.5),P(ML,'La'),P(ML,'Re',.5),P(ML,'Do',.5),P(ML,'Si↓',.5),P(ML,'Do',.5),P(ML,'La',2)],ts:'2/4',bpm:56},
-    {k:'mc',t:E('Which note gives Uşşak its colour?','Uşşak\'a rengini veren nota hangisi?'),opts:['Si↓ (Si koma bemol)','Si♭','Do♯'],ok:0,why:E('Si koma bemol, the second perde on the La string, is the sound of Uşşak.','La telinin 2. perdesi olan Si koma bemol, Uşşak\'ın sesidir.')}]},
+    {k:'mc',t:E('Which note gives Uşşak its colour?','Uşşak\'a rengini veren nota hangisi?'),opts:[E('Si↓ (Si quarter-flat)','Si↓ (Si koma bemol)'),'Si♭','Do♯'],ok:0,why:E('Si quarter-flat, the second fret on the La string, is the sound of Uşşak.','La telinin 2. perdesi olan Si koma bemol, Uşşak\'ın sesidir.')}]},
   {id:'hicaz',u:'turk',h:E('Hicaz','Hicaz'),steps:[
-    {k:'say',t:E('Hicaz gets its strong sound from the wide step between Si♭ and Do♯. Its first four notes on La (Hicaz dörtlüsü): La, Si♭, Do♯, Re.','Hicaz, Si♭ ile Do♯ arasındaki geniş aralıktan güçlü sesini alır. La\'daki ilk dört notası (Hicaz dörtlüsü): La, Si♭, Do♯, Re.'),notes:[N(5),N(6,-1),N(7,1),N(8)]},
-    {k:'listen',t:E('Hear the Hicaz dörtlüsü up and down.','Hicaz dörtlüsünü yukarı ve aşağı dinle.'),seq:[P(ML,'La'),P(ML,'Si♭'),P(ML,'Do♯'),P(ML,'Re'),P(ML,'Do♯'),P(ML,'Si♭'),P(ML,'La',2)],bpm:80},
+    {k:'say',t:E('Hicaz gets its strong sound from the wide step between Si♭ and Do♯. Its first four notes on La (the Hicaz tetrachord): La, Si♭, Do♯, Re.','Hicaz, Si♭ ile Do♯ arasındaki geniş aralıktan güçlü sesini alır. La\'daki ilk dört notası (Hicaz dörtlüsü): La, Si♭, Do♯, Re.'),notes:[N(5),N(6,-1),N(7,1),N(8)]},
+    {k:'listen',t:E('Hear the Hicaz tetrachord up and down.','Hicaz dörtlüsünü yukarı ve aşağı dinle.'),seq:[P(ML,'La'),P(ML,'Si♭'),P(ML,'Do♯'),P(ML,'Re'),P(ML,'Do♯'),P(ML,'Si♭'),P(ML,'La',2)],bpm:80},
     {k:'along',t:E('A short Hicaz phrase.','Kısa bir Hicaz cümlesi.'),seq:[P(ML,'La',.5),P(ML,'Si♭',.5),P(ML,'Do♯',.5),P(ML,'Re',.5),P(ML,'Do♯',.5),P(ML,'Si♭',.5),P(ML,'La'),P(ML,'Re',.5),P(ML,'Do♯',.5),P(ML,'Si♭',.5),P(ML,'Do♯',.5),P(ML,'La',2)],ts:'2/4',bpm:56},
     {k:'mc',t:E('Which pair makes the wide Hicaz step?','Hicaz\'ın geniş aralığını hangi ikili oluşturur?'),opts:['Si♭ – Do♯','Si↓ – Do','Do – Re'],ok:0,why:E('From Si♭ to Do♯ is a step and a half: the Hicaz sound.','Si♭\'den Do♯\'ye bir buçuk ses vardır: Hicaz sesi bu.')}]},
   {id:'routine',u:'habit',h:E('Your daily practice','Günlük çalışman'),steps:[
@@ -1041,7 +1017,7 @@ function LES(){
       E('The staircase exercise, slow then faster (5 min).','Merdiven alıştırması, önce yavaş sonra hızlı (5 dk).'),
       E('Read notes in Practice (5 min).','Alıştırma bölümünde nota oku (5 dk).'),
       E('Play along with an Uşşak or Hicaz phrase (5 min).','Bir Uşşak ya da Hicaz cümlesiyle birlikte çal (5 dk).')]},
-    {k:'say',t:E('You know the strings, the staff, rhythm, the first perdeler and two makams. Now play a little every day.','Telleri, porteyi, ritmi, ilk perdeleri ve iki makamı biliyorsun. Artık her gün biraz çal.'),practice:true}]}
+    {k:'say',t:E('You know the strings, the staff, rhythm, the first frets and two makams. Now play a little every day.','Telleri, porteyi, ritmi, ilk perdeleri ve iki makamı biliyorsun. Artık her gün biraz çal.'),practice:true}]}
   ];
 }
 // ---- score: notes with real lengths, bars and a time signature
@@ -1378,7 +1354,7 @@ function applyLang(){
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.lang));
 }
-document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{st.lang=b.dataset.l;save();applyLang();refresh(true)});
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{st.lang=b.dataset.l;save();applyLang();draw();refresh(true)});
 ['t0','t1','t2'].forEach((x,i)=>{$(x).innerHTML=PC.map((n,k)=>`<option value="${k}">${n} (${LET[k]})</option>`).join('');$(x).value=st.tun[i];
   $(x).onchange=()=>{st.tun[i]=+$(x).value;syncPreset();refresh()}});
 function syncPreset(){const v=st.tun.join(',');$('preset').value=[...$('preset').options].some(o=>o.value===v)?v:''}
@@ -1394,7 +1370,7 @@ function table(){
   $('table').innerHTML=`<table><thead><tr><th>${t('fret')}</th>${t('strS').map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>`+
   Array.from({length:18},(_,n)=>`<tr><td>${n||t('open')}</td>${[0,1,2].map(si=>{const f=fretInfo(st.tun[si],n);return `<td style="color:${f.kind==='nat'?col(f.b):'var(--ink)'};${f.kind==='nat'?'font-weight:700':''}">${f.full}</td>`}).join('')}</tr>`).join('')+'</tbody></table>';
 }
-function legend(){$('legend').innerHTML=NAT.map(n=>`<span><i style="background:${col(n)}"></i>${n}</span>`).join('')+`<span>○ ♯/♭</span><span>${t('lgKoma')}</span><span>${t('lgStr')}: üst ${PC[st.tun[0]]}, orta ${PC[st.tun[1]]}, alt ${PC[st.tun[2]]}</span>`}
+function legend(){$('legend').innerHTML=NAT.map(n=>`<span><i style="background:${col(n)}"></i>${n}</span>`).join('')+`<span>○ ♯/♭</span><span>${t('lgKoma')}</span><span>${t('lgStr')}: ${[0,1,2].map(i=>t('strS')[i]+' '+PC[st.tun[i]]).join(', ')}</span>`}
 function refresh(keep){save();legend();table();stats();if(isPlay(st.view))setMode(st.mode,keep);else showView(st.view)}
 applyLang();syncPreset();legend();table();stats();draw();
 {const h=location.hash.slice(1);go(VIEWS.includes(h)?h:(st.view&&VIEWS.includes(st.view)?st.view:VIEW[st.mode]||'lessons'))}
