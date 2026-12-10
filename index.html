@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bağlama note trainer</title>
+<meta name="claude:search" content="A bilingual (Turkish and English) web app for learning to read music notes in solfège (Do Re Mi Fa Sol La Si) on the treble staff for the long-neck (uzun sap) bağlama. Short lessons, adaptive practice that targets weak notes, a drawn bağlama with tied frets where every perde can be tapped and heard, and gamified progress: XP, levels, badges, a daily goal and a 60-second challenge. Side navigation on desktop, bottom tab bar on phones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, warm and clear
+   IDEA the bağlama's own neck: mulberry body, walnut fingerboard, tied nylon perdeler
+   PICTURE the full neck drawn at true fret spacing, every perde tappable and colour-coded
+   COLOUR deep walnut ground, mulberry wood, ivory frets, turquoise accent, seven solfège colours
+   TYPE Alegreya Sans 800 display + Alegreya Sans text
+   LAYOUT title row, neck full width, then mode panel and progress side by side; stacked on phone */
+:root{color-scheme:dark;--bg:#22150e;--panel:#2f1e14;--edge:#4a3223;--ink:#f6ead8;--mute:#c9b39a;--wood:#a0663a;--board:#3a2416;--fret:#efe3c6;--acc:#2ec4b6;--bad:#ff6b5b;
+--Do:#ef4b4b;--Re:#f7832a;--Mi:#f5c33b;--Fa:#56b35a;--Sol:#1fb5a8;--La:#4f7cf0;--Si:#a463d8}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between;padding-bottom:10px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.tabs{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:999px;border:1px solid var(--edge)}
+.tabs button{border:0;background:none;color:var(--mute);font:700 16px/1 "Alegreya Sans",sans-serif;padding:0 14px;height:44px;border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);color:#06201d}
+.neckwrap{overflow-x:auto;margin:0 calc(-1*max(4vw,16px));padding:0 max(4vw,16px) 6px;scrollbar-color:var(--wood) transparent}
+#neck{display:block}
+#neck text{font:700 calc(13px / var(--k,1)) "Alegreya Sans",sans-serif;pointer-events:none}
+#neck .cell{cursor:pointer}
+#neck .cell:hover .hov{opacity:.22}
+#neck .cell:focus{outline:none}
+#neck .cell:focus-visible .hov{opacity:.35;stroke:var(--acc);stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;color:var(--mute);font-size:15px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;padding-top:4px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px}
+.card h2{font-size:22px;margin:0 0 10px;line-height:1.15}
+.big{font-size:clamp(44px,7vw,68px);font-weight:800;line-height:1;letter-spacing:-.02em;margin:4px 0 8px}
+.meta{color:var(--mute);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.btn{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:#3b281b;color:var(--ink);font:700 16px inherit;font-family:inherit;cursor:pointer}
+.btn:hover{border-color:var(--mute)}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);color:#06201d;border-color:var(--acc)}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-top:14px}
+.ans .btn{height:52px;font-size:18px;border-left:6px solid var(--c,var(--edge))}
+.ans .btn.ok{background:#1c4a3f;border-color:var(--acc)}
+.ans .btn.no{background:#4d211b;border-color:var(--bad)}
+.stfwrap{color:var(--ink);overflow-x:auto;margin-top:6px}.stf{display:block;width:100%;max-width:520px;height:auto;margin:auto}.stfwrap.wide .stf{max-width:none}
+.stf .clef{font:68px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif;fill:currentColor}.stf .acc{font:26px 'Noto Music','Apple Symbols',serif;fill:currentColor}.stf .lbl{font:700 15px 'Alegreya Sans',sans-serif}
+.cheat summary{color:var(--mute)}
+.fb{min-height:1.5em;margin:12px 0 0;font-weight:700}
+.fb.ok{color:var(--acc)}.fb.no{color:var(--bad)}
+.score{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:12px}
+.score b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.score span{color:var(--mute);font-size:15px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:15px}
+.bar .t{height:12px;background:#1a100a;border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px}
+.bar em{font-style:normal;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+label{font-size:15px;color:var(--mute)}
+select{height:44px;font:16px inherit;font-family:inherit;background:#3b281b;color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:0 10px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.set label{display:grid;gap:4px}
+.pick{border:1px solid var(--edge);border-radius:14px;padding:2px 14px 4px;margin:0;background:var(--panel)}.pr{display:flex;flex-wrap:wrap;gap:0 26px}.pick legend{font-size:15px;color:var(--mute);padding:0 4px}.pick .chk{display:flex;min-height:40px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink)}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.note{font-size:15px;color:var(--mute);margin:12px 0 0}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--edge);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:500}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{align-items:start}.tabs{width:100%}.tabs button{flex:1 1 auto;padding:0 8px;font-size:15px;min-width:max-content}.hdr{justify-content:flex-start;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.pulse{animation:pl .5s ease-out}
+@keyframes pl{from{transform:scale(1.5);opacity:.4}to{transform:scale(1);opacity:1}}
+.hdr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+.lang{display:flex;gap:4px}.lang button{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--edge);background:none;color:var(--mute);font:700 15px "Alegreya Sans",sans-serif;cursor:pointer}
+.lang button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.tabs{flex-wrap:wrap;border-radius:22px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.stp{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:#3b281b;color:var(--ink);font:800 16px "Alegreya Sans",sans-serif;cursor:pointer}
+.stp.ok{background:#1c4a3f;border-color:var(--acc);color:var(--acc)}.stp.on{outline:3px solid var(--acc);outline-offset:2px}
+.lh{font-size:clamp(26px,3.6vw,34px)!important;margin:2px 0 8px!important}.lp{margin:0 0 6px;max-width:68ch}
+.quiz{margin-top:18px;padding-top:14px;border-top:1px solid var(--edge)}.quiz h3{margin:0;font-size:19px}
+.oq{font-size:22px;font-weight:700;margin:10px 0 0}
+.nav{justify-content:space-between;margin-top:18px}.btn:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hud{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:15px}
+.lvl{display:grid;gap:4px;flex:1 1 220px;max-width:340px}.lvl span{font-weight:700}
+.xpbar,.tbar{height:10px;background:#1a100a;border-radius:6px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--Mi));transition:width .4s}
+.gl{display:flex;align-items:center;gap:8px;color:var(--mute);font-weight:700}
+.combo{display:inline-block;padding:2px 12px;border-radius:999px;background:#3b281b;border:1px solid var(--Mi);color:var(--Mi);font-weight:800}
+.combo:empty{display:none}.combo.pop{animation:cpop .35s ease-out}
+@keyframes cpop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);background:var(--acc);color:#06201d;font-weight:800;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:60;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 6px 24px #0008}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.welcome{background:#1c4a3f;border:1px solid var(--acc);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:700}
+.kb{color:var(--mute);font-size:14px;margin:8px 0 0}
+@media(pointer:coarse){.kb{display:none}}
+.btn.rdy{box-shadow:0 0 0 4px rgba(46,196,182,.35)}#next{min-width:8.5em}
+.chs{display:flex;gap:6px 18px;align-items:baseline;font-size:20px;flex-wrap:wrap}.chs b{font-size:30px;font-variant-numeric:tabular-nums}
+.tbar{margin:8px 0 4px}.tbar i{display:block;height:100%;width:100%;background:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:6px 12px;border-radius:999px;border:2px solid var(--c);font-weight:700}.chip em{font-style:normal;color:var(--mute);font-size:14px}
+.side h3{margin:18px 0 8px;font-size:18px}
+#playband .card,.view .card{max-width:1040px}
+.sub2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.sub2 button{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--edge);background:#3b281b;color:var(--ink);font:700 16px "Alegreya Sans",sans-serif;cursor:pointer}
+.sub2 button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#06201d}
+.tabs button:focus-visible,.sub2 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.badges li{display:flex;gap:10px;align-items:center;background:#3b281b;border:1px solid var(--acc);border-radius:12px;padding:8px 10px}
+.badges li.lock{opacity:.4;border-color:var(--edge);filter:grayscale(1)}
+.badges i{font-style:normal;font-size:22px;width:28px;text-align:center}.badges b{display:block;font-size:15px;line-height:1.2}.badges small{color:var(--mute);font-size:13px;line-height:1.2;display:block}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.conf i{position:absolute;top:55%;width:8px;height:12px;animation:cf 1.5s ease-out forwards}
+@keyframes cf{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 420px)) rotate(var(--r));opacity:0}}
+/* ===== app shell (v7) ===== */
+:root{--bg:#1b120c;--panel:#261910;--panel2:#2f2016;--edge:#3f2b1e;--ink:#f7ecdc;--mute:#c4ad94}
+html,body{height:100%}
+body{font-size:17px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100%}
+.rail{position:sticky;top:0;align-self:start;height:100svh;display:flex;flex-direction:column;gap:4px;padding:18px 12px;background:#140d08;border-right:1px solid var(--edge);border-radius:0;flex-wrap:nowrap}
+.rail{border:0;border-right:1px solid var(--edge)}.rail button{min-width:0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;padding:4px 10px 18px;letter-spacing:-.01em}
+.rail button{display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border:0;border-radius:12px;background:none;color:var(--mute);font:700 16px "Alegreya Sans",sans-serif;cursor:pointer;text-align:left;width:100%}
+.rail button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rail button:hover{background:#21160f;color:var(--ink)}
+.rail button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.main{min-width:0;display:flex;flex-direction:column}
+.appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap;padding:14px clamp(16px,3vw,32px);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--edge)}
+.ttl{flex:1 1 260px}
+.appbar h1{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0}
+.appbar .sub{margin:2px 0 0;font-size:15px}
+.hud{flex:0 1 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;font-size:15px}
+.lvl{min-width:190px;max-width:260px}
+.lang{display:flex;gap:2px;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:3px}
+.lang button{height:38px;min-width:44px;border:0;border-radius:9px;padding:0 10px}
+.lang button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
+.content{display:flex;flex-direction:column;gap:18px;padding:22px clamp(16px,3vw,32px) 48px;width:100%;max-width:1200px}
+.content>section{min-width:0}
+.content[data-v=neck] #neckband{order:-2}.content[data-v=neck] #pickband{order:-1}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:clamp(16px,2.4vw,26px);box-shadow:0 10px 30px #0000003d}
+#playband .card{max-width:none}
+.card h2{font-size:22px}
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:flex;gap:2px;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:4px}
+.seg button{height:42px;padding:0 16px;border:0;border-radius:10px;background:none;color:var(--mute);font:700 16px "Alegreya Sans",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#06201d}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:0;padding:0;margin:0;background:none}
+.pick legend{float:left;color:var(--mute);font-size:15px;margin-right:6px;padding:0}
+.tog{position:relative;display:inline-flex;min-height:0}
+.tog input{position:absolute;opacity:0;width:1px;height:1px}
+.tog span{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:var(--panel);color:var(--mute);font-weight:700;cursor:pointer}
+.tog input:checked+span{background:color-mix(in srgb,var(--acc) 18%,var(--panel));border-color:var(--acc);color:var(--ink)}
+.tog input:disabled+span{cursor:default;opacity:.8}
+.tog input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+/* buttons */
+.btn{height:46px;border-radius:12px;background:var(--panel2);border-color:var(--edge)}
+.btn.ghost{background:none}
+.ans{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-top:16px}
+.ans .btn{height:58px;font-size:19px;border:1px solid var(--edge);border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .15s}
+.ans .btn::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.ans .btn:hover{border-color:var(--c);transform:translateY(-1px)}
+.ans .btn.ok{background:#16443a;border-color:var(--acc)}.ans .btn.no{background:#4a1f19;border-color:var(--bad)}
+.stfwrap{background:#f7efe1;color:#24170f;border-radius:16px;padding:6px 10px;margin-top:10px}
+.stfwrap .stf{max-width:440px}.stfwrap.wide .stf{max-width:none}
+.fb{font-size:17px}
+/* neck card */
+.neckcard{background:linear-gradient(180deg,#2a1c13,#1f150e);border:1px solid var(--edge);border-radius:20px;padding:16px 0 12px;box-shadow:0 10px 30px #0000003d}
+.nkhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:0 20px 6px}
+.nkhead h2{font-size:19px;margin:0}.nkhint{margin:0;color:var(--mute);font-size:15px}
+.neckwrap{overflow-x:auto;margin:0;padding:0 8px 4px;scroll-behavior:smooth;scrollbar-color:#5a3a24 transparent}
+#neck text{font:700 13px "Alegreya Sans",sans-serif}
+#neck .cell .hov{fill:#fff;opacity:0}
+#neck .cell:hover .hov{opacity:.07}
+#neck .cell:focus-visible .hov{opacity:.14;stroke:var(--acc);stroke-width:2}
+.legend{padding:4px 20px 0;margin-top:6px}
+/* progress screen */
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pgrid .wide2{grid-column:1/-1}
+.pgrid .side h2{margin-bottom:12px}
+#weak h3{margin:0 0 10px;font-size:22px}
+.score b{font-size:34px}
+#optionsband{display:grid;gap:18px}
+.set{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+/* lessons */
+.steps{gap:8px}
+.stp{background:var(--panel2)}
+/* phone: bottom tab bar */
+@media(max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;z-index:40;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px 8px;border-right:0;border-top:1px solid var(--edge);background:#140d08f2;backdrop-filter:blur(10px)}
+  .brand{display:none}
+  .rail button{flex:1;flex-direction:column;justify-content:center;gap:3px;height:58px;padding:0 2px;font-size:13px;text-align:center;border-radius:10px}
+  .rail button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .content{padding-bottom:110px;gap:14px}
+  .appbar{padding:10px 16px;gap:8px 12px}
+  .ttl{flex:1 1 auto}.appbar .sub{display:none}
+  .hud{order:3;flex:1 1 100%;gap:12px}
+  .lvl{flex:1;min-width:0;max-width:none}
+  .gl span{font-size:14px}
+  .pgrid{grid-template-columns:minmax(0,1fr)}
+  .ans{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .ans .btn{height:54px;font-size:17px;padding:0 4px}
+  .ans .btn::before{width:9px;height:9px}
+  #toast{bottom:84px}
+}
+claude-share{--claude-background:var(--panel);--claude-color:var(--ink);--claude-radius:12px;--claude-height:44px}
+
+/* course */
+.hero{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#1c4a3f,#2a2218);border:1px solid var(--acc);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.hero h2{margin:2px 0 4px!important;font-size:clamp(22px,3vw,28px)!important}.hero p{margin:0}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0}
+.big2{font-size:18px;padding:12px 22px}
+.lprog{display:flex;align-items:center;gap:12px;margin:0 0 6px;color:var(--mut);font-size:14px}.lprog .xpbar{flex:1;max-width:320px}
+.unit h3{font-size:15px;color:var(--mut);margin:18px 0 8px;font-weight:800;letter-spacing:.03em}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.lcard{display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer;min-height:60px}
+.lcard:hover{border-color:var(--acc)}.lcard.nx{border-color:var(--acc);box-shadow:0 0 0 2px #2fb59a33}
+.lcard .ln{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#3b281b;font-weight:800}
+.lcard.done .ln{background:#1c4a3f;color:var(--acc)}
+.lcard .lt{display:flex;flex-direction:column;line-height:1.25}.lcard small{color:var(--mut);font-size:13px;margin-top:2px}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.btn.sm{padding:6px 12px;font-size:14px;min-height:36px}
+.segs{display:flex;gap:4px;margin:0 0 14px}.segs button{flex:1;height:22px;border:0;padding:0;cursor:pointer;background:linear-gradient(#3b281b,#3b281b) center/100% 6px no-repeat;border-radius:3px}.segs button.d{background-image:linear-gradient(var(--acc),var(--acc))}.segs button.c{background-image:linear-gradient(#2fb59a99,#2fb59a99)}.segs button:hover{background-size:100% 9px}
+.stepbox{min-height:120px}.stepbox .lp{font-size:18px;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-width:520px}.opt{text-align:left;justify-content:flex-start}
+.opt.ok{border-color:var(--acc);background:#1c4a3f}.opt.no{border-color:var(--bad);opacity:.7}
+.clist{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:6px;max-width:640px}
+.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:10px 12px;border:1px solid var(--edge);border-radius:10px;background:var(--panel2)}
+.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:2px}
+.tune{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.trow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--panel2)}
+.trow>b{min-width:70px}.trow .tn{font-size:22px;font-weight:800;min-width:56px}.trow .chk{border:0;padding:6px;background:none}
+.drn[aria-pressed=true]{background:var(--acc);color:#0f2a24}
+.padrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}
+.pad{width:120px;height:120px;border-radius:50%;border:3px solid var(--acc);background:#1c4a3f;color:var(--ink);font:800 22px "Alegreya Sans",sans-serif;cursor:pointer;touch-action:manipulation;user-select:none}
+.pad:disabled{opacity:.4;cursor:default}.pad.hit{animation:hit .15s}
+@keyframes hit{from{transform:scale(.9);background:var(--acc)}to{transform:scale(1)}}
+.along{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}.along input[type=range]{width:180px;accent-color:var(--acc)}
+.along .chk{border:0;background:none;padding:4px}
+.tapq{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.tapq .stfwrap{flex:0 1 260px}
+.fin{text-align:center;padding:30px 10px}.fin .big{font-size:64px;color:var(--acc);line-height:1}.fin .row{justify-content:center}
+.tsn{font:800 26px Georgia,serif;fill:currentColor}
+@media (max-width:760px){.hero{padding:14px}.big2{width:100%}.pad{width:100px;height:100px}.stepbox .lp{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="tabs rail" aria-label="Screens">
+    <div class="brand" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30"><path d="M19 13 29 3" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/><ellipse cx="12.5" cy="19.5" rx="9" ry="6.5" transform="rotate(-45 12.5 19.5)" fill="var(--acc)"/><circle cx="12" cy="20" r="2" fill="#1b120c"/></svg><span>Bağlama</span></div>
+    <button id="v-lessons" data-v="lessons" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/></svg><span data-t="tLearn"></span></button>
+    <button id="v-practice" data-v="practice" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span data-t="navPractice"></span></button>
+    <button id="v-neck" data-v="neck" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 10.5 21 3"/><ellipse cx="9" cy="15" rx="6.5" ry="4.6" transform="rotate(-45 9 15)"/><path d="m18 3 3 3"/></svg><span data-t="tExploreS"></span></button>
+    <button id="v-progress" data-v="progress" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span data-t="navProgress"></span></button>
+    <button id="v-options" data-v="options" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-t="navOptions"></span></button>
+  </nav>
+
+  <div class="main">
+    <header class="appbar">
+      <div class="ttl"><h1 id="scrTitle"></h1><p class="sub" data-t="sub"></p></div>
+      <div class="hud" id="hud">
+        <div class="lvl"><span id="h-lv"></span><div class="xpbar" id="h-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="h-xp"></i></div></div>
+        <div class="gl"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="#120b07" stroke-width="5"/><circle id="h-ring" cx="18" cy="18" r="14" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 88" transform="rotate(-90 18 18)"/></svg><span id="h-goal"></span></div>
+        <span class="combo" id="combo"></span>
+      </div>
+      <div class="lang" role="group" aria-label="Language / Dil">
+        <button id="l-tr" data-l="tr" aria-pressed="false" title="Türkçe">TR</button>
+        <button id="l-en" data-l="en" aria-pressed="true" title="English">EN</button>
+      </div>
+      <claude-share></claude-share>
+    </header>
+
+    <main class="content" id="content">
+      <section id="pickband" class="toolbar">
+        <div class="seg" role="group" id="subtabs">
+          <button data-m="read" data-t="tRead" aria-pressed="false"></button>
+          <button data-m="name" data-t="tName" aria-pressed="false"></button>
+          <button data-m="find" data-t="tFind" aria-pressed="false"></button>
+        </div>
+        <fieldset class="pick"><legend data-t="pick"></legend>
+          <label class="tog" for="nat"><input type="checkbox" id="nat" checked disabled><span>Do–Si</span></label>
+          <label class="tog" for="inacc"><input type="checkbox" id="inacc"><span>♯ ♭</span></label>
+          <label class="tog" for="inkoma"><input type="checkbox" id="inkoma"><span data-t="komaChip"></span></label>
+        </fieldset>
+      </section>
+
+      <section id="playband"><div class="card" id="play"></div></section>
+
+      <section id="neckband" class="neckcard">
+        <div class="nkhead"><h2 data-t="neckH"></h2><p class="nkhint" data-t="neckHint"></p></div>
+        <div class="neckwrap" id="wrap"><svg id="neck" role="img" aria-label="Bağlama"></svg></div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <section id="progressband" class="pgrid" hidden>
+        <div class="card side wide2">
+          <h2 data-t="progress"></h2>
+          <div class="score">
+            <div><b id="s-acc">–</b><span data-t="accuracy"></span></div>
+            <div><b id="s-streak">0</b><span data-t="streak"></span></div>
+            <div><b id="s-best">0</b><span data-t="best"></span></div>
+            <div><b id="s-day">0</b><span data-t="dayStreak"></span></div>
+          </div>
+          <p class="note" id="fluentln"></p>
+        </div>
+        <div class="card side"><h2 data-t="notesH"></h2><div class="bars" id="bars"></div></div>
+        <div class="card side"><div id="weak"></div></div>
+        <div class="card side wide2"><h2 data-t="badgesH"></h2><ul class="badges" id="badges"></ul>
+          <div class="row"><button class="btn ghost" id="reset" data-t="reset"></button></div></div>
+      </section>
+
+      <section id="optionsband" hidden>
+        <div class="card">
+          <div class="set">
+            <label for="maxf"><span data-t="frets"></span>
+              <select id="maxf">
+                <option value="7" data-t="f7"></option>
+                <option value="10">0–10</option>
+                <option value="17" data-t="f17"></option>
+                <option value="23" data-t="f23"></option>
+              </select></label>
+            <label for="rng"><span data-t="range"></span>
+              <select id="rng">
+                <option value="1,11" data-t="r1"></option>
+                <option value="0,12" data-t="r2"></option>
+                <option value="0,14" data-t="r3"></option>
+              </select></label>
+            <label for="preset"><span data-t="preset"></span>
+              <select id="preset">
+                <option value="7,2,9">Bozuk / Kara düzen: Sol · Re · La</option>
+                <option value="2,7,9">Bağlama düzeni: Re · Sol · La</option>
+                <option value="" data-t="custom"></option>
+              </select></label>
+            <label for="t0"><span data-t="s0"></span><select id="t0"></select></label>
+            <label for="t1"><span data-t="s1"></span><select id="t1"></select></label>
+            <label for="t2"><span data-t="s2"></span><select id="t2"></select></label>
+          </div>
+          <div class="row">
+            <label class="chk" for="names"><input type="checkbox" id="names" checked> <span data-t="showNames"></span></label>
+            <label class="chk" for="sound"><input type="checkbox" id="sound" checked> <span data-t="sound"></span></label>
+          </div>
+          <p class="note" data-t="tunNote"></p>
+        </div>
+        <div class="card"><h2 data-t="tableSum"></h2><div class="tbl" id="table"></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ---------- text in both languages ---------- */
+const T={
+en:{title:'Bağlama note trainer',sub:'Learn to read notes in Do‑Re‑Mi for the long-neck (uzun sap) bağlama: short lessons first, then quizzes, with every note shown on the neck.',
+tLearn:'Lessons',tExploreS:'Neck',komaChip:'Koma ↓↑',neckH:'On your bağlama',neckHint:'Tap any perde to hear it.',notesH:'Notes',navPractice:'Practice',navProgress:'Progress',navOptions:'Settings',tRead:'Read notes',tExplore:'Explore neck',tName:'Name it',tFind:'Find it',
+pick:'Notes to practise',inAcc:'Include ♯ and ♭',inKoma:'Include koma (↓ ↑)',
+progress:'Your progress',accuracy:'accuracy',streak:'streak',best:'best streak',reset:'Reset progress',notYet:'not yet',
+settings:'Settings',frets:'Frets shown',f7:'0–7 (first position)',f17:'0–17 (one octave)',f23:'0–23 (whole neck)',
+range:'Staff range (Read notes)',r1:'Inside the staff: Re to Sol',r2:'With ledger lines: Do to La',r3:'Wide: Do to Do (two octaves)',
+s0:'Top string (üst tel)',s1:'Middle string (orta tel)',s2:'Bottom string (alt tel)',preset:'Tuning preset',custom:'Custom',
+showNames:'Show note names in Explore',sound:'Sound',
+tunNote:'Strings are listed as they sit on the neck, top to bottom: üst tel (top), orta tel, alt tel (bottom, the 3-string course you play melodies on). Bozuk / Kara düzen is Sol · Re · La; bağlama düzeni is Re · Sol · La. If yours differs, set each string to the note your tuner shows.',
+tableSum:'One octave of perdeler on each string',fret:'Fret',open:'open',openStr:'open string',
+lgKoma:'◌ koma (↓ lower, ↑ higher)',lgStr:'Strings top to bottom',
+str:['top string (üst tel)','middle string (orta tel)','bottom string (alt tel)'],strS:['üst tel','orta tel','alt tel'],
+west:'Western name',quarterDown:l=>`${l}, lowered by about a quarter tone`,quarterUp:l=>`${l}, raised by about a quarter tone`,
+centsAbove:(c,o)=>`About ${c} cents above the open ${o}.`,komaUse:'Koma perdeler sit between the half steps; makams like Uşşak, Hüseyni and Segah need them.',
+exTitle:'Tap any perde on the neck',exBody:"You'll hear it and see its name here. Filled circles are the natural notes Do Re Mi Fa Sol La Si; outlined ones are ♯ and ♭; dashed ones are koma perdeler.",
+ladderOn:'Play every note on',ladderGo:'Play up the string',
+nameQ:'What note is the highlighted perde?',hearAgain:'Hear it again',next:'Next',yes:'Yes',not:n=>`Not ${n}. Try again.`,
+findQ:'Find this note on the neck',onThe:'on the',frets0:'frets',showMe:'Show me',yesFret:n=>`Yes, perde ${n}.`,alsoAt:' It also appears at the other ringed perde.',
+wrongStr:(a,b)=>`That's the ${a}. Look on the ${b}.`,thatIs:n=>`That's ${n}. Try again.`,
+readQ:'What is this note?',hear:'Hear it',nextNote:'Next note',countHint:n=>`Not ${n}. Count the lines and spaces from a note you know.`,
+playOn:p=>`Play it on the ${p} (ringed on the neck below).`,or:' or ',aboveFret:f=>`It's above perde ${f}; show more frets in Settings to see it.`,
+noNotes:'No notes in this range. Change the staff range or the notes to practise.',
+cheat:'Cheat sheet: every note on the staff',
+cheatNote:'Lines, bottom to top: <b>Mi Sol Si Re Fa</b>. Spaces, bottom to top: <b>Fa La Do Mi</b>. Each line or space you climb is the next note name. ♯ raises a note a half step, ♭ lowers it; a ♭ with a slash is koma bemol (a little lower), a ♯ with one stroke is koma diyez (a little higher).',
+lesson:'Lesson',of:'of',play:'▶ Play',prev:'← Back',nextL:'Next lesson →',startQuiz:'Start the quiz →',
+check:'Check yourself',checkHow:'Get 3 right in a row to finish this lesson.',done:'Lesson complete!',inRow:n=>`${n} of 3 in a row`,
+orderQ:n=>`Which note comes after ${n}?`,orderNot:(n,a)=>`Not ${n}. After ${a} comes the next name in Do Re Mi Fa Sol La Si.`,
+lessons:[
+['The seven notes','Music uses just seven note names: <b>Do Re Mi Fa Sol La Si</b>. After Si comes Do again, one octave higher, and the cycle repeats all the way up the neck. Press Play to hear them climb, and watch where each one sits on your bağlama.'],
+['The staff and the Sol clef','Notes are written on the <b>staff</b> (porte): five lines and the four spaces between them. Bağlama music uses the <b>Sol clef</b>. Its curl wraps around the second line from the bottom, and that line is <b>Sol</b>. Each step up, from a line to the space above it or from a space to the line above it, is the next note name. Count from Sol to find the others.'],
+['The five lines','Notes sitting on the lines, bottom to top, are <b>Mi Sol Si Re Fa</b>. A way to remember it: every other note name, starting from Mi.'],
+['The four spaces','Notes sitting in the spaces, bottom to top, are <b>Fa La Do Mi</b>. Lines and spaces together climb Mi Fa Sol La Si Do Re Mi Fa.'],
+['Above and below the staff','Notes can go past the staff. <b>Re</b> hangs just under the bottom line; <b>Do</b> sits on a short extra line (ek çizgi) below. On top, <b>Sol</b> sits on the top line and <b>La</b> gets a short extra line above.'],
+['Put it all together','Now the whole staff, from Do below to La above. Read each note by finding the nearest note you know (Sol on line 2 is a good anchor) and counting steps.'],
+['The notes on your bağlama',''],
+['Sharps and flats','A <b>♯ (diyez)</b> before a note raises it a half step; a <b>♭ (bemol)</b> lowers it a half step. The sign is written just before the note head, on the same line or space. On the bağlama, Si♭ is the first perde of the La string.'],
+['Koma notes','Turkish music also uses notes <i>between</i> the half steps. <b>Koma bemol</b> (♭ with a slash) is a little lower than the note; <b>koma diyez</b> (♯ with one stroke) is a little higher. They are why the bağlama has extra perdeler. Si koma bemol, the second perde on the La string, gives makams like Uşşak and Hüseyni their sound.']],
+yourStrings:(a,b,c,list)=>`Your open strings are <b>${a}</b> (üst tel), <b>${b}</b> (orta tel) and <b>${c}</b> (alt tel). Each perde you press raises the note. Below are the natural notes on the üst tel: ${list}. Press Play and follow them on the neck.`,
+fretW:'perde',
+welcome:'Welcome! This course takes you from holding the bağlama to playing your first makam phrases. Each lesson is a few short, hands-on steps.',
+lv:(L,n,c,m)=>`Lv ${L} · ${n} · ${c}/${m} XP`,xpBar:'Level progress',
+lvNames:['Apprentice','Listener','Fret Finder','String Player','Bard','Minstrel','Master'],
+lvUp:(L,n)=>`Level up! Lv ${L}: ${n}`,
+goal:(n,g)=>`Today ${n}/${g}`,dayS:n=>`${n}-day streak`,goalDone:n=>`Daily goal reached! ${n}-day streak`,
+combo:n=>`Combo ${n}`,fast:'fast!',dayStreak:'day streak',
+fluent:n=>`Fluent answers (under 3 s): ${n}`,
+weakH:'Practise next',practise:'Practise these',weakNone:'Answer a few questions and your weakest notes will show up here.',
+focusOn:l=>`Practising: ${l}`,focusOff:'All notes',
+badgesH:'Badges',badgeNew:n=>`Badge earned: ${n}`,locked:'locked',
+bd:{first:['First steps','Finish a lesson.'],lessons:['Graduate','Finish every lesson.'],s10:['On a roll','Get 10 right in a row.'],s25:['Unstoppable','Get 25 right in a row.'],nat:['Naturals master','Master all seven natural notes.'],koma:['Koma explorer','Answer a koma note correctly.'],d5:['Regular','Meet the daily goal 5 days running.'],c100:['Centurion','Give 100 correct answers.'],speed:['Speed demon','Give 10 fluent answers in a row.'],chal:['Challenger','Score 100 in the timed challenge.']},
+chBtn:'Timed challenge (60 s)',chBest:n=>`Best ${n}`,chScore:'score',chDone:"Time's up!",chRes:(s,r,n)=>`${r} of ${n} right.`,chNew:'New best score!',chAgain:'Play again',chBack:'Back to practice',
+places:['line 2','a ledger line below the staff','line 4','a ledger line above the staff'],
+hint:(n,a,pl,k,up)=>`Not ${n}. ${a} is on ${pl}; this note is ${k} ${k>1?'steps':'step'} ${up?'above':'below'} it.`,
+hintOn:(n,a,pl)=>`Not ${n}. This note sits on ${pl}: that's ${a}.`,signHint:'Then read the sign in front of it: ♯ raises, ♭ lowers.',
+kb:'Keys: 1–7 or D R M F S L T to answer · Enter for next',lessonXp:'Lesson complete! +30 XP'},
+tr:{title:'Bağlama nota öğretmeni',sub:'Uzun sap bağlama için Do‑Re‑Mi ile nota okumayı öğren: önce kısa dersler, sonra testler; her nota sap üzerinde gösterilir.',
+tLearn:'Dersler',tExploreS:'Sap',komaChip:'Koma ↓↑',neckH:'Bağlamanda',neckHint:'Dinlemek için bir perdeye dokun.',notesH:'Notalar',navPractice:'Alıştırma',navProgress:'İlerleme',navOptions:'Ayarlar',tRead:'Nota oku',tExplore:'Sapı keşfet',tName:'Adını bil',tFind:'Yerini bul',
+pick:'Çalışılacak notalar',inAcc:'♯ ve ♭ ekle',inKoma:'Koma ekle (↓ ↑)',
+progress:'İlerlemen',accuracy:'doğruluk',streak:'seri',best:'en iyi seri',reset:'İlerlemeyi sıfırla',notYet:'henüz yok',
+settings:'Ayarlar',frets:'Gösterilen perdeler',f7:'0–7 (ilk pozisyon)',f17:'0–17 (bir oktav)',f23:'0–23 (tüm sap)',
+range:'Porte aralığı (Nota oku)',r1:'Porte içinde: Re – Sol',r2:'Ek çizgilerle: Do – La',r3:'Geniş: Do – Do (iki oktav)',
+s0:'Üst tel',s1:'Orta tel',s2:'Alt tel',preset:'Düzen (akort)',custom:'Özel',
+showNames:'Keşfet modunda nota adlarını göster',sound:'Ses',
+tunNote:'Teller sapta durdukları sırayla, yukarıdan aşağıya verilir: üst tel, orta tel, alt tel (en altta, melodi çaldığın 3 telli grup). Bozuk / Kara düzen Sol · Re · La; bağlama düzeni Re · Sol · La. Seninki farklıysa her teli akort aletinin gösterdiği notaya ayarla.',
+tableSum:'Her telde bir oktavlık perdeler',fret:'Perde',open:'açık',openStr:'açık tel',
+lgKoma:'◌ koma (↓ pes, ↑ tiz)',lgStr:'Yukarıdan aşağıya teller',
+str:['üst tel','orta tel','alt tel'],strS:['üst tel','orta tel','alt tel'],
+west:'Batı adı',quarterDown:l=>`${l}, yaklaşık çeyrek ses pes`,quarterUp:l=>`${l}, yaklaşık çeyrek ses tiz`,
+centsAbove:(c,o)=>`Açık ${o} sesinden yaklaşık ${c} sent yukarıda.`,komaUse:'Koma perdeler yarım seslerin arasındadır; Uşşak, Hüseyni ve Segah gibi makamlar bunlara ihtiyaç duyar.',
+exTitle:'Saptaki herhangi bir perdeye dokun',exBody:'Sesini duyar, adını burada görürsün. Dolu daireler Do Re Mi Fa Sol La Si doğal notalarıdır; çerçeveli olanlar ♯ ve ♭, kesikli olanlar koma perdelerdir.',
+ladderOn:'Şu teldeki tüm notaları çal:',ladderGo:'Teli yukarı çal',
+nameQ:'İşaretli perde hangi nota?',hearAgain:'Tekrar dinle',next:'Sonraki',yes:'Doğru',not:n=>`${n} değil. Tekrar dene.`,
+findQ:'Bu notayı sapta bul',onThe:'',frets0:'perdeler',showMe:'Göster',yesFret:n=>`Doğru, ${n}. perde.`,alsoAt:' Halkalı diğer perdede de var.',
+wrongStr:(a,b)=>`Bu ${a}. ${b} üzerinde ara.`,thatIs:n=>`Bu ${n}. Tekrar dene.`,
+readQ:'Bu nota hangisi?',hear:'Dinle',nextNote:'Sonraki nota',countHint:n=>`${n} değil. Bildiğin bir notadan çizgi ve aralıkları say.`,
+playOn:p=>`Şurada çalınır: ${p} (aşağıda sapta halkalı).`,or:' veya ',aboveFret:f=>`${f}. perdenin üstünde; görmek için Ayarlar'dan daha fazla perde aç.`,
+noNotes:'Bu aralıkta nota yok. Porte aralığını veya çalışılacak notaları değiştir.',
+cheat:'Kopya kağıdı: portedeki tüm notalar',
+cheatNote:'Çizgiler, aşağıdan yukarı: <b>Mi Sol Si Re Fa</b>. Aralıklar, aşağıdan yukarı: <b>Fa La Do Mi</b>. Her çizgi ya da aralık yukarı çıktıkça sıradaki nota gelir. ♯ notayı yarım ses tizleştirir, ♭ pesleştirir; çizgili ♭ koma bemol (biraz pes), tek çizgili ♯ koma diyezdir (biraz tiz).',
+lesson:'Ders',of:'/',play:'▶ Çal',prev:'← Geri',nextL:'Sonraki ders →',startQuiz:'Teste başla →',
+check:'Kendini dene',checkHow:'Dersi bitirmek için art arda 3 doğru yap.',done:'Ders tamam!',inRow:n=>`Art arda ${n} / 3`,
+orderQ:n=>`${n} notasından sonra hangisi gelir?`,orderNot:(n,a)=>`${n} değil. ${a} sonrasında Do Re Mi Fa Sol La Si sırasındaki bir sonraki nota gelir.`,
+lessons:[
+['Yedi nota','Müzikte yalnızca yedi nota adı vardır: <b>Do Re Mi Fa Sol La Si</b>. Si\'den sonra bir oktav yukarıda yine Do gelir ve bu döngü sap boyunca tekrar eder. Çal\'a bas, notaların yükselişini dinle ve bağlamanda nerede olduklarına bak.'],
+['Porte ve Sol anahtarı','Notalar <b>porte</b> üzerine yazılır: beş çizgi ve aralarındaki dört aralık. Bağlama müziği <b>Sol anahtarı</b> kullanır. Anahtarın kıvrımı aşağıdan ikinci çizgiyi sarar; o çizgi <b>Sol</b>\'dür. Çizgiden üstündeki aralığa ya da aralıktan üstündeki çizgiye her adım sıradaki notadır. Diğerlerini bulmak için Sol\'den say.'],
+['Beş çizgi','Çizgilerin üzerindeki notalar, aşağıdan yukarı: <b>Mi Sol Si Re Fa</b>. Akılda tutmak için: Mi\'den başlayarak birer atlayarak.'],
+['Dört aralık','Aralıklardaki notalar, aşağıdan yukarı: <b>Fa La Do Mi</b>. Çizgiler ve aralıklar birlikte Mi Fa Sol La Si Do Re Mi Fa diye yükselir.'],
+['Portenin altı ve üstü','Notalar portenin dışına da çıkar. <b>Re</b> en alt çizginin hemen altındadır; <b>Do</b> aşağıdaki kısa ek çizgidedir. Üstte <b>Sol</b> en üst çizginin üstünde durur, <b>La</b> ise üstteki kısa ek çizgidedir.'],
+['Hepsi bir arada','Şimdi aşağıdaki Do\'dan yukarıdaki La\'ya tüm porte. Her notayı bildiğin en yakın notayı bulup (2. çizgideki Sol iyi bir dayanaktır) adımları sayarak oku.'],
+['Bağlamandaki notalar',''],
+['Diyez ve bemol','Notanın önündeki <b>♯ (diyez)</b> onu yarım ses tizleştirir; <b>♭ (bemol)</b> yarım ses pesleştirir. İşaret, nota başının hemen önüne, aynı çizgi ya da aralığa yazılır. Bağlamada Si♭, La telinin 1. perdesidir.'],
+['Koma sesleri','Türk müziği yarım seslerin <i>arasındaki</i> sesleri de kullanır. <b>Koma bemol</b> (çizgili ♭) notadan biraz pestir; <b>koma diyez</b> (tek çizgili ♯) biraz tizdir. Bağlamadaki fazladan perdelerin sebebi budur. La telinin 2. perdesi olan Si koma bemol, Uşşak ve Hüseyni gibi makamlara rengini verir.']],
+yourStrings:(a,b,c,list)=>`Açık tellerin <b>${a}</b> (üst tel), <b>${b}</b> (orta tel) ve <b>${c}</b> (alt tel). Bastığın her perde sesi yükseltir. Aşağıda üst teldeki doğal notalar var: ${list}. Çal'a bas ve sapta takip et.`,
+fretW:'perde',
+welcome:'Hoş geldin! Bu kurs seni bağlamayı tutmaktan ilk makam cümlelerini çalmaya kadar götürür. Her ders birkaç kısa, uygulamalı adımdan oluşur.',
+lv:(L,n,c,m)=>`Sv ${L} · ${n} · ${c}/${m} XP`,xpBar:'Seviye ilerlemesi',
+lvNames:['Çırak','Dinleyen','Perde Bulan','Telci','Ozan','Âşık','Usta'],
+lvUp:(L,n)=>`Seviye atladın! Sv ${L}: ${n}`,
+goal:(n,g)=>`Bugün ${n}/${g}`,dayS:n=>`${n} günlük seri`,goalDone:n=>`Günlük hedef tamam! ${n} günlük seri`,
+combo:n=>`Kombo ${n}`,fast:'hızlı!',dayStreak:'gün serisi',
+fluent:n=>`Akıcı cevaplar (3 sn altı): ${n}`,
+weakH:'Sıradaki çalışma',practise:'Bunları çalış',weakNone:'Birkaç soru cevapla; en zayıf notaların burada görünür.',
+focusOn:l=>`Çalışılan: ${l}`,focusOff:'Tüm notalar',
+badgesH:'Rozetler',badgeNew:n=>`Rozet kazandın: ${n}`,locked:'kilitli',
+bd:{first:['İlk adım','Bir dersi bitir.'],lessons:['Mezun','Tüm dersleri bitir.'],s10:['Gazı aldın','Art arda 10 doğru yap.'],s25:['Durdurulamaz','Art arda 25 doğru yap.'],nat:['Doğal notalar ustası','Yedi doğal notada ustalaş.'],koma:['Koma kâşifi','Bir koma notasını doğru bil.'],d5:['Düzenli','Günlük hedefi art arda 5 gün tamamla.'],c100:['Yüzlük','100 doğru cevap ver.'],speed:['Hız ustası','Art arda 10 akıcı cevap ver.'],chal:['Meydan okuyan','Süreli meydan okumada 100 puan yap.']},
+chBtn:'Süreli meydan okuma (60 sn)',chBest:n=>`En iyi ${n}`,chScore:'puan',chDone:'Süre doldu!',chRes:(s,r,n)=>`${n} sorudan ${r} doğru.`,chNew:'Yeni rekor!',chAgain:'Tekrar oyna',chBack:'Alıştırmaya dön',
+places:['2. çizgide','portenin altındaki ek çizgide','4. çizgide','portenin üstündeki ek çizgide'],
+hint:(n,a,pl,k,up)=>`${n} değil. ${a} ${pl}; bu nota ondan ${k} adım ${up?'yukarıda':'aşağıda'}.`,
+hintOn:(n,a,pl)=>`${n} değil. Bu nota ${pl}: yani ${a}.`,signHint:'Sonra önündeki işarete bak: ♯ tizleştirir, ♭ pesleştirir.',
+kb:'Tuşlar: 1–7 veya D R M F S L T ile cevapla · Enter ile sonraki',lessonXp:'Ders tamam! +30 XP'}};
+const SEMI=[0,1,1.5,2,3,3.5,4,5,6,6.5,7,8,8.5,9,10,10.5,11];
+const PC=['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'];
+const LET=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'];
+const NAT=['Do','Re','Mi','Fa','Sol','La','Si'],NSEM=[0,2,4,5,7,9,11];
+const isNat=n=>NAT.includes(n);
+const base=n=>NAT.find(b=>n.startsWith(b));
+const KEY='baglama-trainer-v1';
+let st={mode:'learn',rmin:1,rmax:11,lvl:1,maxf:17,tun:[7,2,9],names:true,sound:true,stats:{},streak:0,best:0,right:0,total:0,les:0,ldone:{},xp:0,mast:{},badges:{},daily:{d:'',n:0},dstreak:0,dlast:'',cbest:0,fl:0,frow:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(!st.v3){st.mode='learn';st.v3=1}
+if(!st.tv2){st.tun=[7,2,9];st.tv2=1}
+if(!st.lang)st.lang=(navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en';
+if(!st.ldone)st.ldone={};for(const k of ['mast','badges'])if(!st[k]||typeof st[k]!=='object')st[k]={};if(!st.daily||typeof st.daily!=='object')st.daily={d:'',n:0};if(st.les==null)st.les=0;
+if(st.acc===undefined){st.acc=st.lvl>=2;st.koma=st.lvl>=3}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>st);
+const t=(k,...a)=>{const v=T[st.lang][k]??T.en[k];return typeof v==='function'?v(...a):v};
+const $=id=>document.getElementById(id);
+
+function fretInfo(open,n){
+  const o=Math.floor(n/17),s=SEMI[n%17]+12*o,cents=s*100;
+  if(Number.isInteger(s)){const pc=(open+s)%12,nm=PC[pc];return{n,s,cents,name:nm,short:nm,full:nm,kind:isNat(nm)?'nat':'acc',b:base(nm),let:LET[pc]};}
+  const lo=(open+Math.floor(s))%12,hi=(lo+1)%12;
+  if(isNat(PC[hi]))return{n,s,cents,name:PC[hi]+'↓',short:PC[hi]+'↓',full:PC[hi]+' koma bemol',kind:'koma',b:PC[hi],let:LET[hi],dir:-1};
+  return{n,s,cents,name:PC[lo]+'↑',short:PC[lo]+'↑',full:PC[lo]+' koma diyez',kind:'koma',b:PC[lo],let:LET[lo],dir:1};
+}
+const west=f=>f.kind!=='koma'?f.let:f.dir<0?t('quarterDown',f.let):t('quarterUp',f.let);
+const lvlOk=f=>f.kind==='nat'||(f.kind==='acc'&&st.acc)||(f.kind==='koma'&&st.koma);
+const natOnly=()=>!st.acc&&!st.koma;
+const col=b=>`var(--${b})`;
+const freq=(open,cents)=>220*2**((open-9)/12)*2**(cents/1200);
+const fretTxt=n=>n?(st.lang==='tr'?`${n}. perde`:`perde ${n}`):t('openStr');
+
+/* ---------- audio: Karplus-Strong pluck, two strings per course ---------- */
+let ac;
+const actx=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+function pluck(f,when){
+  if(!st.sound)return;
+  try{
+    actx();
+    const sr=ac.sampleRate,len=Math.floor(sr*1.8),buf=ac.createBuffer(1,len,sr),d=buf.getChannelData(0);
+    for(const ff of [f,f*1.004]){
+      const N=Math.max(2,Math.round(sr/ff-.5)),r=new Float32Array(N);
+      for(let i=0;i<N;i++)r[i]=Math.random()*2-1;
+      let k=0;for(let i=0;i<len;i++){const a=r[k],b=r[(k+1)%N];r[k]=(a+b)*.4985;d[i]+=a*.5;k=(k+1)%N;}
+    }
+    const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.55;src.buffer=buf;src.connect(g).connect(ac.destination);src.start(when||0);return src;
+  }catch(e){}
+}
+const pluckMid=mid=>pluck(220*2**((mid-69)/12));
+
+/* ---------- neck drawing ---------- */
+const svg=$('neck'),wrap=$('wrap');
+let marks={},sel=null,cur={},K=1;
+const mq=matchMedia('(max-width:599px)'),kScale=()=>1;
+// the instrument: headstock with pegs, bone nut, wooden neck with tied nylon perdeler, strings in courses (2-2-3), start of the bowl
+const CY=[84,117,150],CRS=[[-3,3],[-3,3],[-4.5,0,4.5]];
+function draw(){
+  K=1;const maxf=st.maxf,H=236,W=Math.max(wrap.clientWidth-16,maxf>17?1300:maxf>10?780:560);
+  svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const x0=92,bw=maxf<=17?Math.min(170,W*.14):0,xF=W-bw-(bw?26:18),cm=fretInfo(0,maxf).cents;
+  const u=c=>(1-2**(-c/1200))/(1-2**(-cm/1200)),X=c=>x0+(xF-x0)*u(c);
+  const yT0=58,yB0=176,yT1=52,yB1=182,yT=x=>yT0+(yT1-yT0)*(x-x0)/(W-x0),yB=x=>yB0+(yB1-yB0)*(x-x0)/(W-x0);
+  let h=`<defs>
+  <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c88a4e"/><stop offset=".18" stop-color="#a86a35"/><stop offset=".8" stop-color="#7f4a22"/><stop offset="1" stop-color="#5a3216"/></linearGradient>
+  <linearGradient id="hd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5328"/><stop offset="1" stop-color="#4a2a12"/></linearGradient>
+  <radialGradient id="sb" cx=".35" cy=".4" r=".8"><stop offset="0" stop-color="#ecd09a"/><stop offset="1" stop-color="#c3955a"/></radialGradient>
+  <linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9c9c9c"/></linearGradient></defs>`;
+  // shadow under the whole instrument
+  h+=`<ellipse cx="${W/2}" cy="${yB1+22}" rx="${W/2-20}" ry="9" fill="#000" opacity=".28"/>`;
+  // bowl (tekne) and soundboard
+  if(bw){const cx=W+bw*.55,cy=(yT1+yB1)/2;
+    h+=`<ellipse cx="${cx}" cy="${cy+4}" rx="${bw*1.6}" ry="104" fill="#3a200c"/><ellipse cx="${cx}" cy="${cy}" rx="${bw*1.6}" ry="100" fill="#6b3b17"/><ellipse cx="${cx}" cy="${cy}" rx="${bw*1.6-9}" ry="91" fill="url(#sb)"/>`;
+    for(let i=1;i<6;i++)h+=`<line x1="${cx-bw*1.6}" x2="${W}" y1="${cy-75+i*25}" y2="${cy-75+i*25}" stroke="#a87a45" stroke-width="1" opacity=".35"/>`;
+    h+=`<rect x="${W-bw*.42}" y="${CY[0]-14}" width="9" height="${CY[2]-CY[0]+28}" rx="3" fill="#3a1f0c"/><rect x="${W-bw*.42}" y="${CY[0]-14}" width="3" height="${CY[2]-CY[0]+28}" fill="#7a4a22"/>`;}
+  // headstock and pegs (burgular)
+  h+=`<path d="M${x0} ${yT0+8} L20 ${yT0-2} Q6 ${yT0-2} 6 ${yT0+12} L6 ${yB0-12} Q6 ${yB0+2} 20 ${yB0+2} L${x0} ${yB0-8} Z" fill="url(#hd)" stroke="#2d1708" stroke-width="1.5"/>`;
+  [[18,1],[36,1],[54,1],[72,1],[26,0],[46,0],[66,0]].forEach(([x,up])=>{const y=up?yT0-1:yB0+1,d=up?-1:1;
+    h+=`<rect x="${x-3.5}" y="${up?y-22:y}" width="7" height="22" rx="2" fill="#3b210d"/><path d="M${x-9} ${y+d*22} Q${x} ${y+d*36} ${x+9} ${y+d*22} Z" fill="#6b3d19" stroke="#2d1708"/><ellipse cx="${x}" cy="${y+d*27}" rx="3.5" ry="2" fill="#b07a44" opacity=".75"/>`});
+  // neck
+  h+=`<path d="M${x0} ${yT0} L${W} ${yT1} L${W} ${yB1} L${x0} ${yB0} Z" fill="url(#wd)"/>`;
+  let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  for(let i=0;i<9;i++){const y=yT0+10+rnd()*(yB0-yT0-20);h+=`<path d="M${x0} ${y} C${x0+W*.3} ${y+rnd()*8-4} ${x0+W*.6} ${y+rnd()*8-4} ${W} ${y+rnd()*6-3}" stroke="#f0c28a" stroke-width="${.6+rnd()}" fill="none" opacity=".12"/>`}
+  h+=`<path d="M${x0} ${yT0} L${W} ${yT1}" stroke="#e3a967" stroke-width="2" opacity=".6"/><path d="M${x0} ${yB0} L${W} ${yB1}" stroke="#2d1708" stroke-width="2.5"/>`;
+  // perdeler: nylon line tied round the neck
+  for(let n=1;n<=maxf;n++){const x=X(fretInfo(0,n).cents),kom=!Number.isInteger(SEMI[n%17]),a=yT(x)-3,b=yB(x)+3;
+    h+=`<line x1="${x+1.6}" y1="${a}" x2="${x+1.6}" y2="${b}" stroke="#2a1508" stroke-width="2" opacity=".45"/>`;
+    h+=`<line x1="${x}" y1="${a}" x2="${x}" y2="${b}" stroke="#efe4cc" stroke-width="${kom?2.2:3.2}"/><line x1="${x-.6}" y1="${a}" x2="${x-.6}" y2="${b}" stroke="#fff" stroke-width=".8" opacity=".6"/>`;
+    h+=`<circle cx="${x+1}" cy="${b+1}" r="2.4" fill="#e6d8bb"/>`;
+    const oct=n%17===0;h+=`<text x="${x}" y="${H-10}" text-anchor="middle" fill="${oct?'#f7ecdc':'#b79a7c'}" style="font-size:${oct?14:13}px">${n}</text>`;}
+  // nut (eşik)
+  h+=`<rect x="${x0-6}" y="${yT0-4}" width="9" height="${yB0-yT0+8}" rx="2" fill="#f2e9d6" stroke="#b9a988"/>`;
+  h+=`<text x="${x0-30}" y="${H-10}" text-anchor="middle" fill="#b79a7c">${t('open')}</text>`;
+  // strings
+  const sEnd=bw?W-bw*.42:W;
+  CY.forEach((y,ci)=>CRS[ci].forEach(o=>{const yy=y+o;
+    h+=`<line x1="${x0-2}" y1="${yy+1.6}" x2="${sEnd}" y2="${yy+1.6}" stroke="#000" stroke-width="1.2" opacity=".28"/><line x1="${ci===2&&o===0?60:36}" y1="${yy}" x2="${sEnd}" y2="${yy}" stroke="url(#st)" stroke-width="${ci===2&&o===0?1:1.4}"/>`}));
+  marks={};
+  CY.forEach((y,si)=>{
+    const open=st.tun[si];
+    for(let n=0;n<=maxf;n++){
+      const f=fretInfo(open,n),xa=n?X(fretInfo(0,n-1).cents):x0-56,xb=n?X(f.cents):x0-6,w=xb-xa,cx=n?xb-Math.min(17,w/2):x0-30;
+      const id=si+'-'+n;marks[id]={f,si,cx,y,r:n?Math.max(9,Math.min(14,w/2-1.5)):14};
+      h+=`<g class="cell" tabindex="0" role="button" data-id="${id}" aria-label="${t('str')[si]}, ${fretTxt(n)}"><rect class="hov" x="${xa}" y="${y-16.5}" width="${w}" height="33" rx="6"/><g class="mk" id="mk${id}"></g></g>`;
+    }
+  });
+  svg.innerHTML=h;paint(cur);
+}
+function markHTML(m,state){
+  const {f,cx,y,r}=m,c=col(f.b),txt=f.short;
+  const nat=f.kind==='nat',fill=nat?c:'#1b120c',dash=f.kind==='koma'?'stroke-dasharray="3.2 2.4"':'';
+  let ring='';
+  if(state==='sel'||state==='target')ring=`<circle cx="${cx}" cy="${y}" r="${r+8}" fill="none" stroke="#1b120c" stroke-width="6" opacity=".7"/><circle cx="${cx}" cy="${y}" r="${r+8}" fill="none" stroke="#fff" stroke-width="3" class="pulse" style="transform-origin:${cx}px ${y}px"/>`;
+  if(state==='bad')ring=`<circle cx="${cx}" cy="${y}" r="${r+7}" fill="none" stroke="var(--bad)" stroke-width="3.5"/>`;
+  if(state==='q')return `<circle cx="${cx}" cy="${y}" r="${r+10}" fill="none" stroke="var(--acc)" stroke-width="3" opacity=".7" class="pulse" style="transform-origin:${cx}px ${y}px"/><circle cx="${cx+1}" cy="${y+2.5}" r="${r+2}" fill="#000" opacity=".35"/><circle cx="${cx}" cy="${y}" r="${r+2}" fill="#fff" stroke="var(--acc)" stroke-width="4"/><text x="${cx}" y="${y+6.5}" text-anchor="middle" fill="#1b120c" style="font-size:19px">?</text>`;
+  const tc=nat?(f.b==='Mi'?'#2a1a0a':'#fff'):'#f7ecdc';
+  const fs=r<12?(txt.length>2?10.5:12):txt.length>3?12.5:14;
+  return ring+`<circle cx="${cx+1}" cy="${y+2.5}" r="${r}" fill="#000" opacity=".35"/><circle cx="${cx}" cy="${y}" r="${r}" fill="${fill}" stroke="${nat?'#1b120c':c}" stroke-width="${nat?1.5:3}" ${dash}/>${nat?`<ellipse cx="${cx}" cy="${y-r*.45}" rx="${r*.55}" ry="${r*.28}" fill="#fff" opacity=".28"/>`:''}<text x="${cx}" y="${y+4.6}" text-anchor="middle" fill="${tc}" style="font-size:${fs}px">${txt}</text>`;
+}
+function reveal(ids){
+  if(!ids.length||wrap.scrollWidth<=wrap.clientWidth)return;
+  const xs=ids.map(i=>marks[i].cx),lo=Math.min(...xs),hi=Math.max(...xs),L=wrap.scrollLeft,R=L+wrap.clientWidth;
+  if(lo-30>=L&&hi+30<=R)return;
+  wrap.scrollTo({left:Math.max(0,(hi-lo<wrap.clientWidth-80?(lo+hi)/2-wrap.clientWidth/2:lo-40)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function paint(states={}){cur=states;
+  for(const id in marks){
+    const m=marks[id],el=$('mk'+id);if(!el)continue;
+    let show=false,s=states[id];
+    if(st.mode==='explore')show=st.names&&lvlOk(m.f)||id===sel;
+    if(s)show=true;
+    el.innerHTML=show?markHTML(m,s||(id===sel?'sel':'')):'';
+  }
+  reveal(Object.keys(states).filter(i=>marks[i]&&states[i]!=='show'));
+}
+new ResizeObserver(()=>draw()).observe(wrap);
+svg.addEventListener('click',e=>{const g=e.target.closest('.cell');if(g)tap(g.dataset.id)});
+svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.cell')){e.preventDefault();tap(e.target.closest('.cell').dataset.id)}});
+
+/* ---------- shared quiz helpers ---------- */
+const play=$('play');
+const visible=()=>Object.entries(marks).filter(([id,m])=>lvlOk(m.f));
+/* ---------- adaptive learning + gamification ---------- */
+const FL=3000,GOAL=20,ADV=1100;
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>ymd(new Date()),yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
+const dayN=()=>st.daily.d===today()?st.daily.n:0,dayS=()=>st.dlast===today()||st.dlast===yest()?st.dstreak:0;
+const mult=c=>1+.5*Math.min(3,Math.floor(c/5));
+const lvOf=xp=>{let L=1,need=100;while(xp>=need){xp-=need;L++;need=50+50*L}return{L,cur:xp,need}};
+const lvName=L=>t('lvNames')[Math.min(L,7)-1];
+let q=null,tries=0,lt=null,qT=0,at=0,focus=null,chal=null,chT=0,lastK=null;
+const since=()=>performance.now()-qT;
+const advance=fn=>{clearTimeout(at);at=setTimeout(fn,ADV)};
+// weight per note: unseen notes high, weak or slow notes higher, mastered notes low
+const weight=n=>{const m=st.mast[n];return m?.2+(1-m.m)+(m.ms>FL?.3:0):1.4};
+function pickW(a,key){
+  let b=a.filter(x=>key(x)!==lastK);if(!b.length)b=a;
+  const c={};b.forEach(x=>c[key(x)]=(c[key(x)]||0)+1);
+  const w=b.map(x=>weight(key(x))/c[key(x)]);let r=Math.random()*w.reduce((p,v)=>p+v,0),i=0;
+  for(;i<b.length-1&&(r-=w[i])>0;i++);
+  lastK=key(b[i]);return b[i];
+}
+const weakNotes=()=>Object.entries(st.mast).filter(([,m])=>m.n&&m.m<.8).sort((a,b)=>a[1].m-b[1].m||b[1].ms-a[1].ms).slice(0,3).map(e=>e[0]);
+const ANCH=[4,0,8,12];
+function hintFor(it,given){
+  const a=ANCH.reduce((p,c)=>Math.abs(c-it.idx)<Math.abs(p-it.idx)?c:p),k=Math.abs(it.idx-a),an=NAT[a%7],pl=t('places')[ANCH.indexOf(a)];
+  return (k?t('hint',given,an,pl,k,it.idx>a):t('hintOn',given,an,pl))+(it.acc?' '+t('signHint'):'');
+}
+const gain=r=>r&&r.xp?` +${r.xp} XP${r.mult>1?` ×${r.mult}`:''}${r.fl?' · '+t('fast'):''}`:'';
+const nextReady=()=>{const n=$('next');if(n){n.classList.add('rdy');n.focus({preventScroll:true})}};
+const tq=[];let tb=0;
+function toast(m){tq.push(m);if(!tb)nextToast()}
+function nextToast(){const m=tq.shift(),el=$('toast');if(!m){tb=0;el.classList.remove('show');return}tb=1;el.textContent=m;el.classList.add('show');setTimeout(nextToast,2600)}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const box=document.createElement('div');box.className='conf';box.setAttribute('aria-hidden','true');
+  for(let i=0;i<36;i++){const e=document.createElement('i');e.style.cssText=`left:${45+Math.random()*10}%;background:var(--${NAT[i%7]});--dx:${(Math.random()-.5)*640}px;--dy:${-(260+Math.random()*260)}px;--r:${Math.random()*720}deg;animation-delay:${Math.random()*.12}s`;box.appendChild(e)}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),1800);
+}
+function chime(k){
+  if(!st.sound)return;
+  try{const a=actx(),t0=a.currentTime,sq=k==='ok'?[[659.25,0],[880,.1]]:k==='up'?[[523.25,0],[659.25,.1],[783.99,.2],[1046.5,.3]]:[[220,0],[174.6,.12]];
+    sq.forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type=k==='no'?'triangle':'sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(k==='no'?.1:.16,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.35);
+      o.connect(g).connect(a.destination);o.start(t0+d);o.stop(t0+d+.4)});
+  }catch(e){}
+}
+const BD=[['first','♪',()=>Object.keys(st.ldone).length>=1],['lessons','♬',()=>LES().every(l=>st.ldone[l.id])],['s10','✦',()=>st.best>=10],['s25','✹',()=>st.best>=25],
+  ['nat','◉',()=>NAT.every(n=>st.mast[n]&&st.mast[n].n>=3&&st.mast[n].m>=.75)],['koma','◌',()=>Object.keys(st.stats).some(n=>/[↓↑]/.test(n)&&st.stats[n].c>0)],
+  ['d5','☀',()=>dayS()>=5],['c100','✪',()=>st.right>=100],['speed','»',()=>st.frow>=10],['chal','⏱',()=>st.cbest>=100]];
+function checkBadges(){BD.forEach(([id,,ok])=>{if(!st.badges[id]&&ok()){st.badges[id]=1;toast(t('badgeNew',t('bd')[id][0]))}})}
+function addXp(n){const a=lvOf(st.xp).L;st.xp+=n;const b=lvOf(st.xp).L;if(b>a){toast(t('lvUp',b,lvName(b)));chime('up');confetti()}}
+function record(name,ok,dt){
+  const s=st.stats[name]||(st.stats[name]={c:0,t:0});s.t++;if(ok)s.c++;
+  const m=st.mast[name]||(st.mast[name]={m:0,ms:dt,n:0}),fl=ok&&dt<FL,sc=ok?(fl?1:.65):0;
+  m.m=m.n?m.m*.7+sc*.3:sc*.5;m.ms=m.n?m.ms*.7+dt*.3:dt;m.n++;
+  st.total++;const r={xp:0,fl,mult:1},td=today();
+  if(st.daily.d!==td)st.daily={d:td,n:0};
+  if(ok){
+    st.right++;st.streak++;st.best=Math.max(st.best,st.streak);
+    if(fl){st.fl++;st.frow++}else st.frow=0;
+    r.mult=mult(st.streak);r.xp=Math.round((10+(fl?5:0))*r.mult);
+    if(++st.daily.n===GOAL){st.dstreak=st.dlast===yest()?st.dstreak+1:st.dlast===td?st.dstreak:1;st.dlast=td;toast(t('goalDone',st.dstreak));chime('up')}
+    addXp(r.xp);
+  }else{st.streak=0;st.frow=0}
+  checkBadges();save();stats();return r;
+}
+function hud(){
+  const {L,cur,need}=lvOf(st.xp),n=dayN(),p=Math.round(100*cur/need),ds=dayS();
+  $('h-lv').textContent=t('lv',L,lvName(L),cur,need);$('h-xp').style.width=p+'%';
+  $('h-bar').setAttribute('aria-valuenow',p);$('h-bar').setAttribute('aria-label',t('xpBar'));
+  $('h-ring').setAttribute('stroke-dasharray',`${88*Math.min(1,n/GOAL)} 88`);
+  $('h-goal').textContent=t('goal',Math.min(n,GOAL),GOAL)+(ds?' · '+t('dayS',ds):'');
+  const c=$('combo'),tx=st.streak>=2?t('combo',st.streak)+(mult(st.streak)>1?` ×${mult(st.streak)}`:''):'';
+  if(c.textContent!==tx){c.textContent=tx;if(tx){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}}
+}
+function stats(){
+  $('s-acc').textContent=st.total?Math.round(100*st.right/st.total)+'%':'–';
+  $('s-streak').textContent=st.streak;$('s-best').textContent=st.best;$('s-day').textContent=dayS();
+  const names=[...NAT,...Object.keys(st.stats).filter(n=>!NAT.includes(n)).sort()];
+  $('bars').innerHTML=names.map(n=>{const s=st.stats[n]||{c:0,t:0},p=s.t?s.c/s.t:0;
+    return `<div class="bar"><span>${n}</span><div class="t"><i style="width:${s.t?Math.max(4,p*100):0}%;background:${col(base(n))}"></i></div><em>${s.t?s.c+'/'+s.t:t('notYet')}</em></div>`}).join('');
+  const wk=weakNotes();
+  $('weak').innerHTML=`<h3>${t('weakH')}</h3>`+(wk.length?`<div class="chips">${wk.map(n=>`<span class="chip" style="--c:${col(base(n))}">${n} <em>${Math.round(st.mast[n].m*100)}%</em></span>`).join('')}</div><div class="row"><button class="btn pri" id="prac">${t('practise')}</button></div>`:`<p class="note" style="margin:0">${t('weakNone')}</p>`);
+  if($('prac'))$('prac').onclick=()=>{focus=wk;clearInterval(chT);chal=null;setMode('read',true);scrollTo({top:0,behavior:'smooth'})};
+  $('fluentln').textContent=t('fluent',st.fl);
+  $('badges').innerHTML=BD.map(([id,ic])=>{const on=st.badges[id],b=t('bd')[id];return `<li class="${on?'':'lock'}" aria-label="${b[0]}: ${b[1]}${on?'':' ('+t('locked')+')'}"><i aria-hidden="true">${ic}</i><div><b>${b[0]}</b><small>${b[1]}</small></div></li>`}).join('');
+  hud();
+}
+const choices=(right,names)=>{if(natOnly()&&names.every(isNat))return NAT;const pool=[...new Set(names)].filter(n=>n!==right),o=[right];
+  while(o.length<6&&pool.length)o.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);return o.sort(()=>Math.random()-.5)};
+const ansBtns=opts=>`<div class="ans">${opts.map(o=>`<button class="btn" data-a="${o}" style="--c:${col(base(o))}">${o}</button>`).join('')}</div>${opts.length===7&&opts.every(isNat)?`<p class="kb">${t('kb')}</p>`:''}`;
+
+/* ---------- explore ---------- */
+function explore(){
+  q=null;const m=sel&&marks[sel];
+  if(!m){play.innerHTML=`<h2>${t('exTitle')}</h2><p class="meta">${t('exBody')}</p>${ladder()}`;bindLadder();return}
+  const f=m.f;
+  play.innerHTML=`<h2>${cap(t('str')[m.si])}, ${fretTxt(f.n)}</h2>
+  <div class="big" style="color:${col(f.b)}">${f.full}</div>
+  <p class="meta">${t('west')}: ${west(f)}. ${f.n?t('centsAbove',f.cents,PC[st.tun[m.si]]):''} ${f.kind==='koma'?t('komaUse'):''}</p>${ladder()}`;
+  bindLadder();
+}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function ladder(){return `<div class="row"><label for="lstr" style="color:var(--ink)">${t('ladderOn')}</label><select id="lstr">${t('str').map((s,i)=>`<option value="${i}">${s} (${PC[st.tun[i]]})</option>`).join('')}</select><button class="btn pri" id="lgo">${t('ladderGo')}</button></div>`}
+function bindLadder(){
+  const b=$('lgo');if(!b)return;
+  b.onclick=()=>{clearTimeout(lt);const si=+$('lstr').value;
+    const ids=[];for(let n=0;n<=st.maxf;n++){const id=si+'-'+n;if(lvlOk(marks[id].f))ids.push(id)}
+    let i=0;const step=()=>{if(i>=ids.length||st.mode!=='explore')return;sel=ids[i++];const m=marks[sel];pluck(freq(st.tun[m.si],m.f.cents));paint();
+      const h=play.querySelector('h2'),bg=play.querySelector('.big');
+      if(h)h.textContent=`${cap(t('str')[m.si])}, ${fretTxt(m.f.n)}`;
+      if(bg){bg.textContent=m.f.full;bg.style.color=col(m.f.b)}else{explore();$('lstr').value=si}
+      lt=setTimeout(step,450)};step();};
+}
+
+/* ---------- name it / find it ---------- */
+function newName(){
+  clearTimeout(at);tries=0;const [id,m]=pickW(visible(),e=>e[1].f.name);q={id,m};qT=performance.now();
+  paint({[id]:'q'});pluck(freq(st.tun[m.si],m.f.cents));
+  play.innerHTML=`<h2>${t('nameQ')}</h2><p class="meta">${cap(t('str')[m.si])} (${PC[st.tun[m.si]]}), ${fretTxt(m.f.n)}</p>
+  ${ansBtns(choices(m.f.name,visible().map(([,x])=>x.f.name)))}
+  <p class="fb" id="fb"></p><div class="row"><button class="btn" id="hear">${t('hearAgain')}</button><button class="btn pri" id="next">${t('next')}</button></div>`;
+  play.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(b));
+  $('hear').onclick=()=>pluck(freq(st.tun[m.si],m.f.cents));$('next').onclick=newName;
+}
+function answer(b){
+  if(!q||q.done)return;const ok=b.dataset.a===q.m.f.name,fb=$('fb');let r=null;
+  if(tries===0)r=record(q.m.f.name,ok,since());tries++;
+  if(ok){b.classList.add('ok');q.done=true;chime('ok');fb.className='fb ok';fb.textContent=`${t('yes')}: ${q.m.f.full}.${gain(r)}`;paint({[q.id]:'sel'});nextReady();advance(()=>{if(st.mode==='name'&&q.done)newName()})}
+  else{chime('no');b.classList.add('no');fb.className='fb no';fb.textContent=t('not',b.dataset.a)}
+}
+function newFind(){
+  clearTimeout(at);tries=0;const [id,m]=pickW(visible(),e=>e[1].f.name);q={id,m};qT=performance.now();paint();
+  play.innerHTML=`<h2>${t('findQ')}</h2><div class="big" style="color:${col(m.f.b)}">${m.f.name}</div>
+  <p class="meta">${t('onThe')} <b style="color:var(--ink)">${t('str')[m.si]}</b> (${PC[st.tun[m.si]]}), ${t('frets0')} 0–${st.maxf}</p>
+  <p class="fb" id="fb"></p><div class="row"><button class="btn" id="show">${t('showMe')}</button><button class="btn pri" id="next">${t('next')}</button></div>`;
+  $('show').onclick=()=>{const s={};targets().forEach(i=>s[i]='target');paint(s);if(!q.done&&tries===0){record(m.f.name,false,since());tries++}q.done=true;nextReady()};
+  $('next').onclick=newFind;
+}
+const targets=()=>Object.keys(marks).filter(i=>marks[i].si===q.m.si&&marks[i].f.name===q.m.f.name);
+function tap(id){
+  const m=marks[id];pluck(freq(st.tun[m.si],m.f.cents));
+  if(st.mode==='learn'){lessonTap(id);return}
+  if(st.mode==='explore'){sel=id;paint();explore();return}
+  if(st.mode==='find'&&q&&!q.done){
+    const ok=m.si===q.m.si&&m.f.name===q.m.f.name,fb=$('fb');let r=null;
+    if(tries===0)r=record(q.m.f.name,ok,since());tries++;
+    const s={};
+    if(ok){targets().forEach(i=>s[i]=i===id?'sel':'target');q.done=true;chime('ok');fb.className='fb ok';fb.textContent=t('yesFret',m.f.n)+(targets().length>1?t('alsoAt'):'')+gain(r);nextReady();advance(()=>{if(st.mode==='find'&&q.done)newFind()})}
+    else{chime('no');s[id]='bad';fb.className='fb no';fb.textContent=m.si!==q.m.si?t('wrongStr',t('strS')[m.si],t('strS')[q.m.si]):t('thatIs',m.f.name)}
+    paint(s);
+  }
+}
+
+/* ---------- staff ---------- */
+const SYM={'1':'♯','-1':'♭','-0.5':'↓','0.5':'↑','0':''};
+// a written note: idx 0 = Do4 (one ledger line below), bottom line Mi4 = 2, top line Fa5 = 10
+const N=(idx,acc=0)=>{const li=((idx%7)+7)%7,oct=Math.floor(idx/7);return{idx,acc,li,b:NAT[li],name:NAT[li]+SYM[String(acc)],mid:60+12*oct+NSEM[li]+acc}};
+function pool(){
+  const seen={},out=[];
+  [0,1,2].forEach(si=>{for(let n=0;n<=23;n++){const f=fretInfo(st.tun[si],n);if(!lvlOk(f))continue;
+    const mid=60+st.tun[si]+f.s;if(seen[mid])continue;seen[mid]=1;
+    const acc=f.kind==='nat'?0:f.name.includes('♯')?1:f.name.includes('♭')?-1:f.name.includes('↓')?-.5:.5;
+    const li=NAT.indexOf(f.b),oct=Math.round((mid-acc-NSEM[li]-60)/12);
+    out.push({...N(oct*7+li,acc),full:f.full});}});
+  return out.filter(x=>x.idx>=st.rmin&&x.idx<=st.rmax);
+}
+function accGlyph(acc,x,y){
+  if(acc===1)return `<text x="${x}" y="${y+9}" text-anchor="middle" class="acc">♯</text>`;
+  if(acc===-1)return `<text x="${x}" y="${y+7}" text-anchor="middle" class="acc">♭</text>`;
+  if(acc===-.5)return `<text x="${x}" y="${y+7}" text-anchor="middle" class="acc">♭</text><line x1="${x-8}" y1="${y-2}" x2="${x+6}" y2="${y-10}" stroke="currentColor" stroke-width="2"/>`;
+  return `<g stroke="currentColor" stroke-width="2"><line x1="${x}" y1="${y-14}" x2="${x}" y2="${y+12}"/><line x1="${x-7}" y1="${y-1}" x2="${x+7}" y2="${y-5}" stroke-width="3"/><line x1="${x-7}" y1="${y+7}" x2="${x+7}" y2="${y+3}" stroke-width="3"/></g>`;
+}
+function staff(notes,W,opt={}){
+  const g=12,base=118,Y=i=>base-(i-2)*g/2,H=180;
+  let h=`<svg viewBox="0 0 ${W} ${H}" class="stf" style="${W>400?`min-width:${Math.round(W*.75)}px`:""}" role="img" aria-label="${notes.map(n=>n.label||'').join(' ')}">`;
+  for(let l=0;l<5;l++){const hl=opt.hl&&((opt.hl==='lines')||(opt.hl==='sol'&&l===1));h+=`<line x1="10" x2="${W-10}" y1="${base-l*g}" y2="${base-l*g}" stroke="${hl?'var(--acc)':'currentColor'}" stroke-width="${hl?2.6:1.4}"/>`;}
+  if(opt.hl==='spaces')for(let l=0;l<4;l++)h+=`<rect x="60" y="${base-l*g-g+2}" width="${W-70}" height="${g-4}" fill="var(--acc)" opacity=".18"/>`;
+  h+=`<g class="clefbox" data-top="${base-4*g-15}" data-bot="${base+20}"><text x="16" y="${base}" class="clef">𝄞</text></g>`;
+  notes.forEach(({x,idx,acc,color,label,dim})=>{
+    const y=Y(idx),c=color||'currentColor';
+    for(let i=0;i>=idx;i-=2)h+=`<line x1="${x-15}" x2="${x+15}" y1="${Y(i)}" y2="${Y(i)}" stroke="currentColor" stroke-width="1.4"/>`;
+    for(let i=12;i<=idx;i+=2)h+=`<line x1="${x-15}" x2="${x+15}" y1="${Y(i)}" y2="${Y(i)}" stroke="currentColor" stroke-width="1.4"/>`;
+    h+=`<g opacity="${dim?.35:1}">`;
+    if(acc)h+=accGlyph(acc,x-24,y);
+    const up=idx<6;
+    h+=`<ellipse cx="${x}" cy="${y}" rx="8.2" ry="6" transform="rotate(-20 ${x} ${y})" fill="${c}"/>`;
+    h+=`<line x1="${up?x+7.6:x-7.6}" x2="${up?x+7.6:x-7.6}" y1="${y}" y2="${up?y-38:y+38}" stroke="${c}" stroke-width="1.8"/>`;
+    if(label)h+=`<text x="${x}" y="${H-6}" text-anchor="middle" class="lbl" fill="${c}">${label}</text>`;
+    h+='</g>';
+  });
+  return h+'</svg>';
+}
+function noteRow(items,active=-1,labels=true){
+  const sp=items.some(n=>n.acc)?56:46,W=Math.max(330,90+items.length*sp);
+  return staff(items.map((n,k)=>({x:84+k*sp,idx:n.idx,acc:n.acc,color:active<0||active===k?col(n.b):'currentColor',dim:active>=0&&active!==k,label:labels?n.name:''})),W);
+}
+function fitClefs(){document.querySelectorAll('.clefbox').forEach(gr=>{const tx=gr.firstChild;tx.setAttribute('x',0);tx.setAttribute('y',0);let bb;try{bb=tx.getBBox()}catch(e){return}if(!bb.height)return;
+  const top=+gr.dataset.top,bot=+gr.dataset.bot,k=(bot-top)/bb.height;tx.setAttribute('transform',`translate(${16-bb.x*k} ${top-bb.y*k}) scale(${k})`);})}
+new MutationObserver(fitClefs).observe(play,{childList:true,subtree:true});document.fonts?.ready.then(fitClefs);
+play.addEventListener('toggle',fitClefs,true);
+function where(mid){return Object.keys(marks).filter(i=>{const m=marks[i];return 60+st.tun[m.si]+m.f.s===mid})}
+function placesTxt(mid){const w=where(mid);return {w,txt:w.map(i=>{const m=marks[i];return `${t('strS')[m.si]} ${m.f.n?(st.lang==='tr'?m.f.n+'. perde':'perde '+m.f.n):t('open')}`}).join(t('or'))}}
+
+/* ---------- read notes ---------- */
+function newRead(){
+  clearTimeout(at);tries=0;const P=pool();if(!P.length){play.innerHTML=`<p>${t('noNotes')}</p>`;return}
+  let PP=P;if(focus){PP=P.filter(x=>focus.includes(x.name));if(!PP.length){focus=null;PP=P}}
+  const it=pickW(PP,x=>x.name);q={it};qT=performance.now();paint();
+  const ns=[];for(let i=st.rmin;i<=st.rmax;i++)ns.push(N(i));
+  const head=chal?`<div class="chs"><span><b id="cht"></b> s</span><span>${t('chScore')} <b id="chsc"></b></span><b class="combo" id="chcb"></b></div><div class="tbar"><i id="chbar"></i></div>`
+    :`<h2>${t('readQ')}</h2>`+(focus?`<p class="note" style="margin:0 0 6px">${t('focusOn',focus.join(', '))} <button class="btn" id="unf">${t('focusOff')}</button></p>`:'');
+  const foot=chal?'':`<div class="row"><button class="btn" id="hear">${t('hear')}</button><button class="btn pri" id="next">${t('nextNote')}</button><button class="btn" id="chal">⏱ ${t('chBtn')} · ${t('chBest',st.cbest)}</button></div>
+  <details class="cheat"><summary>${t('cheat')}</summary><div class="stfwrap wide">${noteRow(ns)}</div><p class="note">${t('cheatNote')}</p></details>`;
+  play.innerHTML=`${head}<div class="stfwrap">${staff([{x:190,idx:it.idx,acc:it.acc}],330)}</div>${ansBtns(choices(it.name,P.map(x=>x.name)))}<p class="fb" id="fb"></p>${foot}`;
+  play.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>readAnswer(b));
+  if(chal){chalHud();return}
+  $('hear').onclick=()=>pluckMid(q.it.mid);$('next').onclick=newRead;$('chal').onclick=startChal;
+  if($('unf'))$('unf').onclick=()=>{focus=null;newRead()};
+}
+function readAnswer(b){
+  if(!q||q.done)return;const it=q.it,ok=b.dataset.a===it.name,fb=$('fb');
+  if(chal)return chalAnswer(b,ok);
+  let r=null;if(tries===0)r=record(it.name,ok,since());tries++;
+  if(!ok){chime('no');b.classList.add('no');fb.className='fb no';fb.textContent=hintFor(it,b.dataset.a);return}
+  b.classList.add('ok');q.done=true;chime('ok');setTimeout(()=>pluckMid(it.mid),250);
+  const {w,txt}=placesTxt(it.mid),s={};w.forEach(i=>s[i]='target');paint(s);
+  fb.className='fb ok';fb.textContent=`${t('yes')}: ${it.full}.${gain(r)} `+(w.length?t('playOn',txt):t('aboveFret',st.maxf));
+  play.querySelector('.stfwrap').innerHTML=staff([{x:190,idx:it.idx,acc:it.acc,color:col(it.b),label:it.name}],330);
+  nextReady();advance(()=>{if(st.mode==='read'&&!chal&&q.done)newRead()});
+}
+function startChal(){chal={end:Date.now()+60000,score:0,combo:0,n:0,right:0};clearInterval(chT);chT=setInterval(chalTick,200);newRead()}
+function chalHud(left=Math.max(0,chal.end-Date.now())){
+  if(!$('cht'))return;$('cht').textContent=Math.ceil(left/1000);$('chsc').textContent=chal.score;
+  $('chcb').textContent=chal.combo>1?`${t('combo',chal.combo)} ×${mult(chal.combo)}`:'';$('chbar').style.width=left/600+'%';
+}
+function chalTick(){if(!chal||st.mode!=='read'){clearInterval(chT);return}const left=Math.max(0,chal.end-Date.now());chalHud(left);if(left<=0)endChal()}
+function chalAnswer(b,ok){
+  const it=q.it,fb=$('fb');q.done=true;const r=record(it.name,ok,since());chal.n++;
+  if(ok){chal.right++;chal.combo++;const pts=Math.round((10+(r.fl?5:0))*mult(chal.combo));chal.score+=pts;b.classList.add('ok');chime('ok');fb.className='fb ok';fb.textContent=`+${pts}`}
+  else{chal.combo=0;b.classList.add('no');chime('no');play.querySelector(`[data-a="${it.name}"]`)?.classList.add('ok');fb.className='fb no';fb.textContent=it.name}
+  chalHud();clearTimeout(at);at=setTimeout(()=>{if(chal&&st.mode==='read')newRead()},ok?450:900);
+}
+function endChal(){
+  clearInterval(chT);clearTimeout(at);const c=chal;chal=null;const nb=c.score>st.cbest;if(nb)st.cbest=c.score;checkBadges();save();stats();
+  chime(nb?'up':'ok');if(nb&&c.score)confetti();paint();
+  play.innerHTML=`<h2>${t('chDone')}</h2><div class="big">${c.score}</div><p class="meta">${t('chRes',c.score,c.right,c.n)} ${nb&&c.score?`<b style="color:var(--acc)">${t('chNew')}</b>`:t('chBest',st.cbest)}</p><div class="row"><button class="btn pri" id="chag">${t('chAgain')}</button><button class="btn" id="chbk">${t('chBack')}</button></div>`;
+  $('chag').onclick=startChal;$('chbk').onclick=newRead;$('chag').focus({preventScroll:true});
+}
+
+/* ---------- lessons: an interactive course, one small step at a time ---------- */
+const E=(en,tr)=>({en,tr}),tx=o=>o==null?'':typeof o==='string'?o:(o[st.lang]||o.en);
+function itemAt(si,n){const f=fretInfo(st.tun[si],n),mid=60+st.tun[si]+f.s,acc=f.kind==='nat'?0:f.name.includes('♯')?1:f.name.includes('♭')?-1:f.name.includes('↓')?-.5:.5,li=NAT.indexOf(f.b),oct=Math.round((mid-acc-NSEM[li]-60)/12);return{...N(oct*7+li,acc),si,n,full:f.full}}
+const natsOn=(si,mx=10)=>{const o=[];for(let n=0;n<=mx;n++)if(fretInfo(st.tun[si],n).kind==='nat')o.push(itemAt(si,n));return o};
+const findOn=(si,name)=>{for(let n=0;n<=17;n++)if(fretInfo(st.tun[si],n).name===name)return itemAt(si,n);return null};
+const P=(si,name,d=1)=>({n:findOn(si,name)||findOn(0,name)||findOn(1,name)||findOn(2,name),d}),Q=(idx,d=1,acc=0)=>({n:N(idx,acc),d});
+const SN=si=>t('strS')[si],opn=si=>PC[st.tun[si]];
+const fr=n=>st.lang==='tr'?`${n}. perde`:`perde ${n}`;
+const UI={
+  all:E('All lessons','Tüm dersler'),cont:E('Continue','Devam'),finish:E('Finish lesson','Dersi bitir'),start:E('Start','Başla'),
+  resume:E('Pick up where you left off','Kaldığın yerden devam et'),next:E('Up next','Sıradaki'),allDone:E('You finished every lesson. Keep your skills sharp in Practice.','Tüm dersleri bitirdin. Becerilerini Alıştırma bölümünde taze tut.'),
+  steps:n=>E(`${n} steps`,`${n} adım`),of:(a,b)=>E(`${a} of ${b} lessons done`,`${b} dersten ${a} tanesi bitti`),stepOf:(a,b)=>E(`Step ${a} of ${b}`,`Adım ${a} / ${b}`),
+  done:E('Lesson complete!','Ders tamam!'),xp:E('+40 XP','+40 XP'),nextL:E('Next lesson →','Sonraki ders →'),again:E('Again','Tekrar'),
+  play:E('▶ Play','▶ Çal'),listen:E('▶ Listen','▶ Dinle'),along:E('▶ Play along','▶ Birlikte çal'),stop:E('■ Stop','■ Durdur'),hear:E('Hear it','Dinle'),
+  tempo:E('Tempo','Tempo'),guide:E('Guide melody','Yol gösteren melodi'),played:E('I played it ✓','Çaldım ✓'),
+  alongHint:E('After a one-bar count-in, play each note as the cursor reaches it. Start slow; raise the tempo when it feels easy.','Bir ölçülük sayımdan sonra imleç her notaya geldiğinde onu çal. Yavaş başla; rahatladıkça tempoyu artır.'),
+  alongDone:E('Nice. Play it through until it feels smooth, then mark it done.','Güzel. Akıcı olana kadar tekrar çal, sonra tamamlandı olarak işaretle.'),
+  tapPad:E('TAP','VUR'),tapStart:E('▶ Start','▶ Başla'),tapKey:E('Tap the pad or press Space.','Düğmeye dokun ya da Boşluk tuşuna bas.'),
+  countIn:E('Count-in…','Sayım…'),tapGo:E('Now!','Şimdi!'),
+  tapRes:(h,n)=>E(`${h} of ${n} on time.`,`${n} vuruştan ${h} tanesi zamanında.`),tapPass:E('Great timing!','Harika zamanlama!'),tapFail:E('Try again: listen to the click and tap with it, not after it.','Tekrar dene: tıkı dinle ve ondan sonra değil, onunla birlikte vur.'),
+  tapTry:E('Tap the right perde on the neck below.','Aşağıdaki sapta doğru perdeye dokun.'),
+  tapWrong:(a,b)=>E(`That's ${a} on the ${b}. Try again.`,`Bu, ${b} üzerinde ${a}. Tekrar dene.`),tapWrongS:b=>E(`Wrong string: look on the ${b}.`,`Yanlış tel: ${b} üzerinde ara.`),
+  tapHint:n=>E(`Hint: it's ${n?fr(n):'the open string'}.`,`İpucu: ${n?fr(n):'açık tel'}.`),tapOk:(a,n)=>E(`Yes! ${a} is ${n?fr(n):'the open string'}.`,`Evet! ${a}, ${n?fr(n):'açık tel'}.`),
+  drill:n=>E(`Name the note. Get ${n} right in a row.`,`Notayı bil. Art arda ${n} doğru yap.`),row:(a,b)=>E(`${a} of ${b} in a row`,`Art arda ${a} / ${b}`),
+  tick:E('Tick each one as you try it.','Denedikçe her birini işaretle.'),tuneOk:E('In tune','Akortlu'),drone:E('Drone','Uzun ses'),skip:E('Skip for now','Şimdilik geç'),
+  toPractice:E('Go to Practice →','Alıştırmaya git →'),
+  unit:E('Unit','Ünite')
+};
+const tsInfo=ts=>ts==='4/4'?{bar:4,clk:[0,1,2,3]}:ts==='3/4'?{bar:3,clk:[0,1,2]}:ts==='2/4'?{bar:2,clk:[0,1]}:ts==='9/8'?{bar:4.5,clk:[0,1,2,3]}:{bar:Infinity,clk:[]};
+const UNITS=[['ready',E('Get ready','Hazırlık')],['read',E('Reading notes','Nota okuma')],['rhythm',E('Rhythm','Ritim')],['play',E('First notes','İlk sesler')],['turk',E('The Turkish sound','Türk müziğinin sesleri')],['habit',E('Keep going','Devam et')]];
+function LES(){
+  const opens=[0,1,2].map(si=>itemAt(si,0)),O=opens.map(o=>o.name);
+  const ML=(i=>i<0?2:i)(st.tun.indexOf(9)),OT=[0,1,2].filter(i=>i!==ML),MN=SN(ML),u=natsOn(ML),o=natsOn(OT[1]),o2=natsOn(OT[0],5),lines=[2,4,6,8,10].map(i=>N(i)),spaces=[3,5,7,9].map(i=>N(i));
+  const vals=[Q(5,4),Q(5,2),Q(5,1),Q(5,.5)];
+  const ry=(on,bar)=>{const r=[];on.forEach((x,k)=>r.push(Q(5,(k<on.length-1?on[k+1]:Math.ceil((x+.01)/bar)*bar)-x)));return r};
+  const tapsU=u.slice(1).map(it=>({k:'tap',t:E(`Find ${it.name} on the ${MN}.`,`${cap(MN)} üzerinde ${it.name} notasını bul.`),target:it}));
+  const tun=st.tun.join(),TN=tun==='7,2,9'?'Bozuk / Kara düzen':tun==='2,7,9'?E('bağlama düzeni','bağlama düzeni'):E('your tuning','senin düzenin');
+  return [
+  {id:'strings',u:'ready',h:E('Meet the strings','Tellerle tanış'),steps:[
+    {k:'say',t:E(`Your bağlama has three groups of strings, called courses: the üst tel (top), orta tel (middle) and alt tel (bottom). You play each course as if it were one string. The alt tel, the 3-string course at the bottom, carries most melodies.`,`Bağlamanın üç tel grubu vardır: üst tel, orta tel ve alt tel. Her grubu tek bir tel gibi çalarsın. Melodilerin çoğu en alttaki 3 telli grupta, alt telde çalınır.`),neck:opens},
+    {k:'listen',t:E(`Listen to the three open courses, top to bottom: ${O.join(', ')}.`,`Üç açık teli yukarıdan aşağıya dinle: ${O.join(', ')}.`),seq:opens.map(n=>({n,d:2})),bpm:80},
+    {k:'tap',t:E(`Tap the open orta tel: the middle course, nothing pressed.`,`Açık orta tele dokun: ortadaki tel, hiçbir perdeye basmadan.`),target:opens[1]},
+    {k:'tap',t:E(`Now tap the open alt tel.`,`Şimdi açık alt tele dokun.`),target:opens[2]},
+    {k:'mc',t:E(`Which course is tuned to ${O[0]}?`,`Hangi tel ${O[0]} notasına akort edilir?`),opts:[E('Üst tel','Üst tel'),E('Orta tel','Orta tel'),E('Alt tel','Alt tel')],ok:0,why:E(`The üst tel is ${O[0]}, the orta tel ${O[1]}, the alt tel ${O[2]}.`,`Üst tel ${O[0]}, orta tel ${O[1]}, alt tel ${O[2]}.`)}]},
+  {id:'hold',u:'ready',h:E('Hold it and strike','Tut ve vur'),steps:[
+    {k:'check',t:E('Get into position. Tick each one as you do it.','Pozisyonunu al. Yaptıkça her birini işaretle.'),items:[
+      E('Sit upright, with the bowl resting on your right thigh.','Dik otur; gövdeyi sağ bacağının üstüne yasla.'),
+      E('Point the neck slightly upward.','Sapı hafifçe yukarı doğru tut.'),
+      E('Left thumb behind the neck; fingers curve over the perdeler.','Sol başparmak sapın arkasında; parmaklar perdelerin üstünde kavis yapsın.'),
+      E('Hold the tezene between right thumb and index finger, only the tip showing.','Tezeneyi sağ başparmak ile işaret parmağı arasında tut; sadece ucu görünsün.'),
+      E('Keep the right wrist loose: the stroke comes from the wrist.','Sağ bileğin gevşek olsun: vuruş bilekten gelir.')]},
+    {k:'mc',t:E('A down stroke moves the tezene…','Aşağı vuruşta tezene…'),opts:[E('toward the floor','yere doğru gider'),E('toward your face','yüzüne doğru gider')],ok:0,why:E('Down strokes go toward the floor, up strokes come back. Most beats start with a down stroke.','Aşağı vuruş yere doğru, yukarı vuruş geri gelir. Vuruşların çoğu aşağı vuruşla başlar.')},
+    {k:'rhythm',t:E('Strike the open strings with a down stroke on every click, and tap the pad at the same moment.','Her tıkta açık tellere aşağı vuruş yap ve aynı anda düğmeye bas.'),ts:'4/4',bpm:66,on:[0,1,2,3,4,5,6,7]}]},
+  {id:'tune',u:'ready',h:E('Tune your bağlama','Bağlamanı akort et'),steps:[
+    {k:'say',t:E(`In ${tx(TN)} the courses are tuned ${O.join(' · ')} (üst · orta · alt). Turn a burgu (peg) slowly while the string rings, and stop when it matches the reference. A clip-on tuner works too.`,`${cap(tx(TN))} ile teller ${O.join(' · ')} (üst · orta · alt) olarak akort edilir. Tel çınlarken burguyu yavaşça çevir ve referans sesle aynı olunca dur. Mandallı akort aleti de işini görür.`),neck:opens},
+    {k:'tune',t:E('Play each reference, match your string to it, then tick it. The octave you hear may differ from your strings; match the note name.','Her referansı çal, telini ona uydur ve işaretle. Duyduğun oktav tellerinden farklı olabilir; nota adını eşleştir.')},
+    {k:'mc',t:E('You turn a burgu and the note rises. What happened to the string?','Burguyu çevirdin ve ses inceldi. Tele ne oldu?'),opts:[E('It got tighter','Gerildi'),E('It got looser','Gevşedi')],ok:0,why:E('Tighter strings sound higher (tiz); looser strings sound lower (pes).','Gergin tel tiz, gevşek tel pes ses verir.')}]},
+  {id:'notes7',u:'read',h:E('The seven notes','Yedi nota'),steps:[
+    {k:'say',t:E('Music uses seven note names: Do Re Mi Fa Sol La Si. After Si comes Do again, one octave higher.','Müzikte yedi nota adı vardır: Do Re Mi Fa Sol La Si. Si\'den sonra bir oktav yukarıda yine Do gelir.'),notes:[0,1,2,3,4,5,6,7].map(i=>N(i))},
+    {k:'listen',t:E('Listen to them climb.','Yükselişlerini dinle.'),seq:[0,1,2,3,4,5,6,7].map(i=>Q(i,1)),bpm:100},
+    {k:'order',need:3}]},
+  {id:'staff',u:'read',h:E('The staff and the Sol clef','Porte ve Sol anahtarı'),steps:[
+    {k:'say',t:E('Notes sit on the staff (porte): five lines and four spaces. The Sol clef curls round the second line from the bottom, and that line is Sol. Each step up, line to space or space to line, is the next note name.','Notalar porteye yazılır: beş çizgi, dört aralık. Sol anahtarı aşağıdan ikinci çizgiyi sarar; o çizgi Sol\'dür. Çizgiden aralığa ya da aralıktan çizgiye her adım sıradaki notadır.'),notes:[N(4)],hl:'sol'},
+    {k:'drill',pool:[3,4,5].map(i=>N(i)),need:3}]},
+  {id:'lines',u:'read',h:E('Lines and spaces','Çizgiler ve aralıklar'),steps:[
+    {k:'say',t:E('On the lines, bottom to top: Mi Sol Si Re Fa.','Çizgilerde, aşağıdan yukarı: Mi Sol Si Re Fa.'),notes:lines,hl:'lines'},
+    {k:'drill',pool:lines,need:3},
+    {k:'say',t:E('In the spaces, bottom to top: Fa La Do Mi.','Aralıklarda, aşağıdan yukarı: Fa La Do Mi.'),notes:spaces,hl:'spaces'},
+    {k:'drill',pool:spaces,need:3}]},
+  {id:'ledger',u:'read',h:E('Above and below the staff','Portenin altı ve üstü'),steps:[
+    {k:'say',t:E('Re hangs under the bottom line; Do sits on a short extra line (ek çizgi) below. Above, Sol sits on the top line and La gets its own extra line.','Re en alt çizginin altındadır; Do aşağıdaki kısa ek çizgidedir. Üstte Sol en üst çizginin üstünde, La ise kendi ek çizgisindedir.'),notes:[0,1,11,12].map(i=>N(i))},
+    {k:'drill',pool:[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>N(i)),need:4}]},
+  {id:'values',u:'rhythm',h:E('How long a note lasts','Nota süreleri'),steps:[
+    {k:'say',t:E('The shape of a note tells you how long to hold it, counted in beats: whole note (birlik) 4, half note (ikilik) 2, quarter note (dörtlük) 1, eighth note (sekizlik) ½.','Notanın şekli ne kadar süreceğini vuruşla söyler: birlik 4, ikilik 2, dörtlük 1, sekizlik yarım vuruş.'),seq:vals,names:false},
+    {k:'listen',t:E('Hear each one against the click: one whole, two halves, four quarters, eight eighths.','Her birini tıkla birlikte dinle: bir birlik, iki ikilik, dört dörtlük, sekiz sekizlik.'),seq:[Q(5,4),Q(5,2),Q(5,2),Q(5,1),Q(5,1),Q(5,1),Q(5,1),...Array(8).fill(0).map(()=>Q(5,.5))],ts:'4/4',bpm:80},
+    {k:'mc',t:E('How many beats does a half note (ikilik) last?','İkilik nota kaç vuruş sürer?'),opts:['1','2','4'],ok:1,why:E('A half note is half of a whole note: 2 beats.','İkilik, birliğin yarısıdır: 2 vuruş.')},
+    {k:'mc',t:E('Which is the shortest?','Hangisi en kısadır?'),opts:[E('Whole note','Birlik'),E('Quarter note','Dörtlük'),E('Eighth note','Sekizlik')],ok:2,why:E('An eighth note lasts half a beat, the shortest here.','Sekizlik yarım vuruş sürer; buradaki en kısa nota.')}]},
+  {id:'count',u:'rhythm',h:E('Counting bars','Ölçü saymak'),steps:[
+    {k:'say',t:E('The time signature says how many beats fill each bar (ölçü). 4/4 has four quarter beats; 2/4 has two. Bar lines separate the bars.','Ölçü rakamı her ölçüde kaç vuruş olduğunu söyler. 4/4\'te dört dörtlük, 2/4\'te iki vuruş vardır. Ölçü çizgileri ölçüleri ayırır.'),seq:ry([0,1,2,4,5,6,7],4),ts:'4/4',names:false},
+    {k:'rhythm',t:E('Tap this rhythm in 4/4: quarter, quarter, half · four quarters.','Bu ritmi 4/4\'te vur: dörtlük, dörtlük, ikilik · dört dörtlük.'),ts:'4/4',bpm:72,on:[0,1,2,4,5,6,7]},
+    {k:'rhythm',t:E('Now 2/4 with eighths: two eighths take one beat.','Şimdi sekizliklerle 2/4: iki sekizlik bir vuruş eder.'),ts:'2/4',bpm:63,on:[0,.5,1,2,3,4,4.5,5,5.5,6]},
+    {k:'mc',t:E('In 2/4, how many quarter notes fill one bar?','2/4\'te bir ölçüyü kaç dörtlük doldurur?'),opts:['2','3','4'],ok:0,why:E('2/4 means two quarter-note beats per bar.','2/4, her ölçüde iki dörtlük vuruş demektir.')}]},
+  {id:'aksak',u:'rhythm',h:E('Aksak rhythm: 9/8','Aksak ritim: 9/8'),steps:[
+    {k:'say',t:E('Many türküler use aksak ("limping") rhythms. 9/8 is counted in eighths grouped 2+2+2+3: one-two, one-two, one-two, one-two-three. The last beat is longer.','Birçok türkü aksak ritim kullanır. 9/8, 2+2+2+3 şeklinde gruplanmış sekizliklerle sayılır: bir-iki, bir-iki, bir-iki, bir-iki-üç. Son vuruş daha uzundur.'),seq:[Q(5,1),Q(5,1),Q(5,1),Q(5,1.5)],ts:'9/8',names:false},
+    {k:'listen',t:E('Listen to two bars. Feel the long last beat.','İki ölçü dinle. Uzun son vuruşu hisset.'),seq:[Q(5,1),Q(5,1),Q(5,1),Q(5,1.5),Q(5,1),Q(5,1),Q(5,1),Q(5,1.5)],ts:'9/8',bpm:84},
+    {k:'rhythm',t:E('Tap the start of each group: short, short, short, long.','Her grubun başını vur: kısa, kısa, kısa, uzun.'),ts:'9/8',bpm:76,on:[0,1,2,3,4.5,5.5,6.5,7.5]},
+    {k:'mc',t:E('How is this 9/8 grouped?','Bu 9/8 nasıl gruplanır?'),opts:['2+2+2+3','3+3+3','4+5'],ok:0,why:E('2+2+2+3 is the most common aksak 9/8.','2+2+2+3, en yaygın aksak 9/8\'dir.')}]},
+  {id:'utel',u:'play',h:E(`Notes on the ${MN}`,`${cap(MN)} notaları`),steps:[
+    {k:'say',t:E(`On the ${MN} (open ${O[ML]}) the natural notes are ${u.map(i=>`${i.name} (${i.n?fr(i.n):t('open')})`).join(', ')}. Press just behind the perde, not on top of it.`,`${cap(MN)} (açık ${O[ML]}) üzerindeki doğal notalar: ${u.map(i=>`${i.name} (${i.n?fr(i.n):t('open')})`).join(', ')}. Perdenin hemen gerisine bas, üstüne değil.`),notes:u,neck:u},
+    {k:'listen',t:E('Hear them on your bağlama, up and back down.','Bağlamanda yukarı ve aşağı dinle.'),seq:[...u,...u.slice(0,-1).reverse()].map(n=>({n,d:1})),bpm:84},
+    ...tapsU,
+    {k:'drill',pool:u,need:3}]},
+  {id:'otel',u:'play',h:E(`${cap(SN(OT[1]))} and ${SN(OT[0])}`,`${cap(SN(OT[1]))} ve ${SN(OT[0])}`),steps:[
+    {k:'say',t:E(`The ${SN(OT[1])} (open ${O[OT[1]]}) gives ${o.map(i=>i.name).join(' ')}. The ${SN(OT[0])} (open ${O[OT[0]]}) gives ${o2.map(i=>i.name).join(' ')}. Most melodies stay on the ${MN}, but these strings ring along with it.`,`${cap(SN(OT[1]))} (açık ${O[OT[1]]}) ${o.map(i=>i.name).join(' ')} notalarını verir. ${cap(SN(OT[0]))} (açık ${O[OT[0]]}) ${o2.map(i=>i.name).join(' ')} notalarını verir. Melodilerin çoğu ${MN} üzerinde kalır, ama bu teller onunla birlikte çınlar.`),notes:o,neck:[...o,...o2]},
+    ...o.slice(1,4).map(it=>({k:'tap',t:E(`Find ${it.name} on the ${SN(OT[1])}.`,`${cap(SN(OT[1]))} üzerinde ${it.name} notasını bul.`),target:it})),
+    ...o2.slice(1,3).map(it=>({k:'tap',t:E(`Find ${it.name} on the ${SN(OT[0])}.`,`${cap(SN(OT[0]))} üzerinde ${it.name} notasını bul.`),target:it})),
+    {k:'drill',pool:o,need:3}]},
+  {id:'ex1',u:'play',h:E('First exercise: the staircase','İlk alıştırma: Merdiven'),steps:[
+    {k:'say',t:E(`Time to play. Up the ${MN} and back, one note per beat, down strokes only.`,`Çalma zamanı. ${cap(MN)} üzerinde yukarı ve geri; her vuruşta bir nota, sadece aşağı vuruş.`)},
+    {k:'along',seq:[P(ML,'La'),P(ML,'Si'),P(ML,'Do'),P(ML,'Re'),P(ML,'Mi'),P(ML,'Re'),P(ML,'Do'),P(ML,'Si'),P(ML,'La',4)],ts:'4/4',bpm:60}]},
+  {id:'ex2',u:'play',h:E('Mixing note lengths','Farklı sürelerle'),steps:[
+    {k:'say',t:E('Same notes, different lengths. Hold halves for two beats; play two eighths in one beat with down-up strokes.','Aynı notalar, farklı süreler. İkilikleri iki vuruş tut; bir vuruştaki iki sekizliği aşağı-yukarı vuruşla çal.')},
+    {k:'along',seq:[P(ML,'La'),P(ML,'Si'),P(ML,'Do',2),P(ML,'Si'),P(ML,'Do'),P(ML,'Re',2),P(ML,'Mi'),P(ML,'Re',.5),P(ML,'Do',.5),P(ML,'Si'),P(ML,'Do'),P(ML,'La',4)],ts:'4/4',bpm:60}]},
+  {id:'sharps',u:'turk',h:E('Sharps and flats','Diyez ve bemol'),steps:[
+    {k:'say',t:E('A ♯ (diyez) raises a note a half step; a ♭ (bemol) lowers it. The sign sits just before the note head.','♯ (diyez) notayı yarım ses tizleştirir; ♭ (bemol) pesleştirir. İşaret nota başının hemen önündedir.'),notes:[N(3,1),N(7,1),N(6,-1),N(9,-1)]},
+    {k:'listen',t:E('Hear Si, then Si♭, then La: each a little lower.','Si, sonra Si♭, sonra La: her biri biraz daha pes.'),seq:[P(ML,'Si',2),P(ML,'Si♭',2),P(ML,'La',2)],bpm:80},
+    ...['Si♭','Do♯'].map(nm=>findOn(ML,nm)).filter(Boolean).map(it=>({k:'tap',t:E(`Find ${it.name} on the ${MN}.`,`${cap(MN)} üzerinde ${it.name} notasını bul.`),target:it})),
+    {k:'drill',pool:[N(3,1),N(7,1),N(6,-1),N(9,-1),N(5),N(6)],need:3}]},
+  {id:'koma',u:'turk',h:E('Koma notes','Koma sesleri'),steps:[
+    {k:'say',t:E('Turkish music also uses notes between the half steps. Koma bemol (♭ with a slash) is a little lower; koma diyez (♯ with one stroke) a little higher. That is why your bağlama has extra perdeler.','Türk müziği yarım seslerin arasındaki sesleri de kullanır. Koma bemol (çizgili ♭) biraz pes, koma diyez (tek çizgili ♯) biraz tizdir. Bağlamandaki fazladan perdelerin sebebi budur.'),notes:[N(6,-.5),N(9,-.5),N(3,.5),N(7,.5)]},
+    {k:'listen',t:E('Compare Si, Si koma bemol and Si♭: three different notes.','Si, Si koma bemol ve Si♭\'i karşılaştır: üç farklı ses.'),seq:[P(ML,'Si',2),P(ML,'Si↓',2),P(ML,'Si♭',2)],bpm:70},
+    ...['Si↓'].map(nm=>findOn(ML,nm)).filter(Boolean).map(it=>({k:'tap',t:E(`Find Si koma bemol (Si↓) on the ${MN}.`,`${cap(MN)} üzerinde Si koma bemolü (Si↓) bul.`),target:it})),
+    {k:'mc',t:E('Which sign means koma bemol?','Hangi işaret koma bemoldür?'),opts:[E('♭ with a slash','Çizgili ♭'),E('♯ with one stroke','Tek çizgili ♯'),E('Plain ♭','Düz ♭')],ok:0,why:E('The slashed flat is koma bemol: lower by about a koma, less than a ♭.','Çizgili bemol koma bemoldür: ♭\'den daha az, yaklaşık bir koma pes.')}]},
+  {id:'ussak',u:'turk',h:E('Your first makam: Uşşak','İlk makamın: Uşşak'),steps:[
+    {k:'say',t:E('A makam is a scale plus a way of moving through it. Uşşak on La: La, Si koma bemol, Do, Re, then Mi, Fa, Sol, La. It usually comes home (karar) to La.','Makam, bir dizi ve onda dolaşma biçimidir. La\'da Uşşak: La, Si koma bemol, Do, Re, sonra Mi, Fa, Sol, La. Genellikle La\'da karar verir.'),notes:[N(5),N(6,-.5),N(7),N(8),N(9),N(10),N(11),N(12)]},
+    {k:'listen',t:E(`Hear the Uşşak scale on the ${MN}.`,`${cap(MN)} üzerinde Uşşak dizisini dinle.`),seq:['La','Si↓','Do','Re','Mi','Fa','Sol','La'].map((nm,k)=>k===7?{n:itemAt(ML,17),d:2}:P(ML,nm)),bpm:88},
+    {k:'along',t:E('A short Uşşak phrase that settles on La.','La\'da karar veren kısa bir Uşşak cümlesi.'),seq:[P(ML,'La',.5),P(ML,'Si↓',.5),P(ML,'Do',.5),P(ML,'Re',.5),P(ML,'Do',.5),P(ML,'Si↓',.5),P(ML,'La'),P(ML,'Re',.5),P(ML,'Do',.5),P(ML,'Si↓',.5),P(ML,'Do',.5),P(ML,'La',2)],ts:'2/4',bpm:56},
+    {k:'mc',t:E('Which note gives Uşşak its colour?','Uşşak\'a rengini veren nota hangisi?'),opts:['Si↓ (Si koma bemol)','Si♭','Do♯'],ok:0,why:E('Si koma bemol, the second perde on the La string, is the sound of Uşşak.','La telinin 2. perdesi olan Si koma bemol, Uşşak\'ın sesidir.')}]},
+  {id:'hicaz',u:'turk',h:E('Hicaz','Hicaz'),steps:[
+    {k:'say',t:E('Hicaz gets its strong sound from the wide step between Si♭ and Do♯. Its first four notes on La (Hicaz dörtlüsü): La, Si♭, Do♯, Re.','Hicaz, Si♭ ile Do♯ arasındaki geniş aralıktan güçlü sesini alır. La\'daki ilk dört notası (Hicaz dörtlüsü): La, Si♭, Do♯, Re.'),notes:[N(5),N(6,-1),N(7,1),N(8)]},
+    {k:'listen',t:E('Hear the Hicaz dörtlüsü up and down.','Hicaz dörtlüsünü yukarı ve aşağı dinle.'),seq:[P(ML,'La'),P(ML,'Si♭'),P(ML,'Do♯'),P(ML,'Re'),P(ML,'Do♯'),P(ML,'Si♭'),P(ML,'La',2)],bpm:80},
+    {k:'along',t:E('A short Hicaz phrase.','Kısa bir Hicaz cümlesi.'),seq:[P(ML,'La',.5),P(ML,'Si♭',.5),P(ML,'Do♯',.5),P(ML,'Re',.5),P(ML,'Do♯',.5),P(ML,'Si♭',.5),P(ML,'La'),P(ML,'Re',.5),P(ML,'Do♯',.5),P(ML,'Si♭',.5),P(ML,'Do♯',.5),P(ML,'La',2)],ts:'2/4',bpm:56},
+    {k:'mc',t:E('Which pair makes the wide Hicaz step?','Hicaz\'ın geniş aralığını hangi ikili oluşturur?'),opts:['Si♭ – Do♯','Si↓ – Do','Do – Re'],ok:0,why:E('From Si♭ to Do♯ is a step and a half: the Hicaz sound.','Si♭\'den Do♯\'ye bir buçuk ses vardır: Hicaz sesi bu.')}]},
+  {id:'routine',u:'habit',h:E('Your daily practice','Günlük çalışman'),steps:[
+    {k:'check',t:E('A 20-minute routine. Tick the ones you will do today.','20 dakikalık bir düzen. Bugün yapacaklarını işaretle.'),items:[
+      E('Tune all three courses (2 min).','Üç teli akort et (2 dk).'),
+      E('Down strokes on open strings with a click (3 min).','Tıkla birlikte açık tellerde aşağı vuruş (3 dk).'),
+      E('The staircase exercise, slow then faster (5 min).','Merdiven alıştırması, önce yavaş sonra hızlı (5 dk).'),
+      E('Read notes in Practice (5 min).','Alıştırma bölümünde nota oku (5 dk).'),
+      E('Play along with an Uşşak or Hicaz phrase (5 min).','Bir Uşşak ya da Hicaz cümlesiyle birlikte çal (5 dk).')]},
+    {k:'say',t:E('You know the strings, the staff, rhythm, the first perdeler and two makams. Now play a little every day.','Telleri, porteyi, ritmi, ilk perdeleri ve iki makamı biliyorsun. Artık her gün biraz çal.'),practice:true}]}
+  ];
+}
+// ---- score: notes with real lengths, bars and a time signature
+function score(seq,o={}){
+  const g=12,base=118,Y=i=>base-(i-2)*g/2,H=180,T=tsInfo(o.ts||''),unit=o.unit||40;
+  let x=o.ts?108:78,pos=0;const xs=[],bars=[];
+  seq.forEach((e,k)=>{if(e.n&&e.n.acc)x+=16;xs.push(x);x+=Math.max(34,e.d*unit);pos+=e.d;
+    if(T.bar<Infinity&&k<seq.length-1&&Math.abs(pos/T.bar-Math.round(pos/T.bar))<1e-6){bars.push(x-10);x+=8}});
+  const W=Math.max(330,x+10);
+  let h=`<svg viewBox="0 0 ${W} ${H}" class="stf" style="${W>400?`min-width:${Math.round(W*.72)}px`:''}" role="img" aria-label="${seq.map(e=>e.n?e.n.name:'').join(' ')}">`;
+  for(let l=0;l<5;l++){const hl=o.hl&&(o.hl==='lines'||(o.hl==='sol'&&l===1));h+=`<line x1="10" x2="${W-10}" y1="${base-l*g}" y2="${base-l*g}" stroke="${hl?'var(--acc)':'currentColor'}" stroke-width="${hl?2.6:1.4}"/>`}
+  if(o.hl==='spaces')for(let l=0;l<4;l++)h+=`<rect x="60" y="${base-l*g-g+2}" width="${W-70}" height="${g-4}" fill="var(--acc)" opacity=".2"/>`;
+  h+=`<g class="clefbox" data-top="${base-4*g-15}" data-bot="${base+20}"><text x="16" y="${base}" class="clef">𝄞</text></g>`;
+  if(o.ts){const [a,b]=o.ts.split('/');h+=`<text x="76" y="${base-26}" text-anchor="middle" class="tsn">${a}</text><text x="76" y="${base-2}" text-anchor="middle" class="tsn">${b}</text>`}
+  bars.forEach(b=>h+=`<line x1="${b}" x2="${b}" y1="${base-4*g}" y2="${base}" stroke="currentColor" stroke-width="1.4"/>`);
+  if(T.bar<Infinity)h+=`<line x1="${W-16}" x2="${W-16}" y1="${base-4*g}" y2="${base}" stroke="currentColor" stroke-width="1.4"/><line x1="${W-11}" x2="${W-11}" y1="${base-4*g}" y2="${base}" stroke="currentColor" stroke-width="4"/>`;
+  seq.forEach((e,k)=>{if(!e.n)return;const n=e.n,xx=xs[k],y=Y(n.idx),on=o.cur===k,c=on||o.color?col(n.b):'currentColor';
+    for(let i=0;i>=n.idx;i-=2)h+=`<line x1="${xx-15}" x2="${xx+15}" y1="${Y(i)}" y2="${Y(i)}" stroke="currentColor" stroke-width="1.4"/>`;
+    for(let i=12;i<=n.idx;i+=2)h+=`<line x1="${xx-15}" x2="${xx+15}" y1="${Y(i)}" y2="${Y(i)}" stroke="currentColor" stroke-width="1.4"/>`;
+    if(on)h+=`<rect x="${xx-20}" y="${base-4*g-26}" width="40" height="${4*g+52}" rx="10" fill="var(--acc)" opacity=".18"/>`;
+    h+=`<g style="color:${c}">`;
+    if(n.acc)h+=accGlyph(n.acc,xx-24,y);
+    const hollow=e.d>=2,up=n.idx<6,sx=up?xx+7.6:xx-7.6,sy=up?y-38:y+38;
+    h+=`<ellipse cx="${xx}" cy="${y}" rx="8.2" ry="6" transform="rotate(-20 ${xx} ${y})" fill="${hollow?'none':'currentColor'}" stroke="currentColor" stroke-width="${hollow?2.4:0}"/>`;
+    if(e.d<4)h+=`<line x1="${sx}" x2="${sx}" y1="${y}" y2="${sy}" stroke="currentColor" stroke-width="1.8"/>`;
+    if(e.d===.5)h+=up?`<path d="M${sx} ${sy} q 2 10 12 16 q -6 -4 -12 -6 z" fill="currentColor"/>`:`<path d="M${sx} ${sy} q 2 -10 12 -16 q -6 4 -12 6 z" fill="currentColor"/>`;
+    if(e.d===1.5||e.d===3)h+=`<circle cx="${xx+14}" cy="${y-(n.idx%2?0:3)}" r="2.4" fill="currentColor"/>`;
+    h+='</g>';
+    if(o.names!==false)h+=`<text x="${xx}" y="${H-6}" text-anchor="middle" class="lbl" fill="${on||o.color?col(n.b):'currentColor'}" opacity="${on||o.color?1:.6}">${n.name}</text>`;
+  });
+  return h+'</svg>';
+}
+// ---- audio scheduling
+let LS=[],LT=[];
+function click(when,acc){if(!st.sound)return;try{const a=actx(),o=a.createOscillator(),g=a.createGain();o.frequency.value=acc?1600:1000;g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(acc?.28:.17,when+.002);g.gain.exponentialRampToValueAtTime(.001,when+.06);o.connect(g).connect(a.destination);o.start(when);o.stop(when+.08);LS.push(o)}catch(e){}}
+function stopLessonAudio(){LT.forEach(clearTimeout);LT=[];LS.forEach(s=>{try{s.stop()}catch(e){}});LS=[];droneOff()}
+function runSeq({seq,bpm,ts,melody=true,clicks=true,countIn=false,onNote,onEnd}){
+  stopLessonAudio();let a;try{a=actx()}catch(e){}
+  const beat=60/bpm,T=tsInfo(ts||''),lead=.3,ci=countIn&&T.bar<Infinity?T.bar:0,total=ci+seq.reduce((p,e)=>p+e.d,0);
+  const t0=(a?a.currentTime:0)+lead,p0=performance.now()+lead*1000;
+  if(a&&clicks&&T.bar<Infinity)for(let b=0;b<total-1e-6;b+=T.bar)T.clk.forEach((c,k)=>{if(b+c<total-1e-6)click(t0+(b+c)*beat,k===0)});
+  let pos=ci;
+  seq.forEach((e,k)=>{const at=pos;if(e.n&&melody&&a){const s=pluck(220*2**((e.n.mid-69)/12),t0+at*beat);if(s)LS.push(s)}
+    LT.push(setTimeout(()=>onNote&&onNote(k,e),Math.max(0,p0-performance.now()+at*beat*1000)));pos+=e.d});
+  LT.push(setTimeout(()=>onEnd&&onEnd(),Math.max(0,p0-performance.now()+total*beat*1000+250)));
+  return{p0,beatMs:beat*1000,ci};
+}
+let dr=null;
+function droneOff(){if(dr){try{dr.g.gain.setTargetAtTime(0,dr.a.currentTime,.05);const o=dr.o;setTimeout(()=>{try{o.stop()}catch(e){}},300)}catch(e){}dr=null;document.querySelectorAll('.drn[aria-pressed=true]').forEach(b=>b.setAttribute('aria-pressed','false'))}}
+function droneOn(f){droneOff();if(!st.sound)return;try{const a=actx(),o=a.createOscillator(),fl=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=f*4;g.gain.value=0;g.gain.setTargetAtTime(.07,a.currentTime,.08);o.connect(fl).connect(g).connect(a.destination);o.start();dr={a,o,g}}catch(e){}}
+// ---- lesson state and screens
+const lessonDone=id=>!!st.ldone[id];
+if(!st.lstep||typeof st.lstep!=='object')st.lstep={};
+{const old=Object.keys(st.ldone).filter(k=>/^\d+$/.test(k));if(old.length){const map=['notes7','staff','lines','lines','ledger','ledger','utel','sharps','koma'];old.forEach(k=>{if(map[k])st.ldone[map[k]]=1;delete st.ldone[k]})}}
+let LP=null;
+function learn(){
+  stopLessonAudio();clearTimeout(at);
+  const L=LES(),cur=st.lopen&&L.find(l=>l.id===st.lopen);
+  if(cur)return openLesson(cur);
+  LP=null;paint({});
+  const nx=L.find(l=>!lessonDone(l.id)),nd=L.filter(l=>lessonDone(l.id)).length,un=id=>tx(UNITS.find(u=>u[0]===id)[1]);
+  const hero=nx?`<div class="hero"><div><p class="eyebrow">${tx(st.lstep[nx.id]?UI.resume:UI.next)} · ${un(nx.u)}</p><h2>${tx(nx.h)}</h2><p class="meta">${tx(UI.steps(nx.steps.length))}</p></div><button class="btn pri big2" data-open="${nx.id}" id="next">${tx(st.lstep[nx.id]?UI.cont:UI.start)} →</button></div>`:`<div class="hero"><p>${tx(UI.allDone)}</p><button class="btn pri" id="next">${tx(UI.toPractice)}</button></div>`;
+  play.innerHTML=`${!st.total&&!nd?`<p class="welcome">${t('welcome')}</p>`:''}${hero}
+  <div class="lprog"><div class="xpbar"><i style="width:${100*nd/L.length}%"></i></div><span>${tx(UI.of(nd,L.length))}</span></div>
+  ${UNITS.map(([uid,uh],ui)=>`<section class="unit"><h3>${tx(UI.unit)} ${ui+1} · ${tx(uh)}</h3><div class="lgrid">${L.filter(l=>l.u===uid).map(l=>{const i=L.indexOf(l),d=lessonDone(l.id),s=st.lstep[l.id];
+    return `<button class="lcard${d?' done':''}${nx&&nx.id===l.id?' nx':''}" data-open="${l.id}"><span class="ln">${d?'✓':i+1}</span><span class="lt"><b>${tx(l.h)}</b><small>${s&&!d?tx(UI.stepOf(s+1,l.steps.length)):tx(UI.steps(l.steps.length))}</small></span></button>`}).join('')}</div></section>`).join('')}`;
+  play.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{st.lopen=b.dataset.open;save();learn();scrollTo({top:0})});
+  if(!nx)$('next').onclick=()=>go('practice');
+}
+function openLesson(les){
+  const i=Math.min(st.lstep[les.id]||0,les.steps.length-1);
+  LP={les,i,ok:false};renderStep();
+}
+function stepShell(inner){
+  const {les,i}=LP,n=les.steps.length,L=LES();
+  play.innerHTML=`<div class="lhead"><button class="btn ghost sm" id="lback">← ${tx(UI.all)}</button><span class="meta">${tx(UI.stepOf(i+1,n))}</span></div>
+  <h2 class="lh">${tx(les.h)}</h2>
+  <div class="segs">${les.steps.map((_,k)=>`<button class="${k<i?'d':k===i?'c':''}" data-sg="${k}" aria-label="${tx(UI.stepOf(k+1,n))}"></button>`).join('')}</div>
+  <div class="stepbox">${inner}</div>
+  <p class="fb" id="fb"></p>
+  <div class="row nav"><button class="btn ghost" id="lprev" ${i?'':'disabled'}>←</button><button class="btn pri" id="next" disabled>${tx(i===n-1?UI.finish:UI.cont)}</button></div>`;
+  play.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{stopLessonAudio();LP.i=+b.dataset.sg;st.lstep[les.id]=LP.i;save();renderStep()});
+  $('lback').onclick=()=>{stopLessonAudio();st.lopen=null;save();learn()};
+  $('lprev').onclick=()=>{stopLessonAudio();LP.i--;st.lstep[les.id]=LP.i;save();renderStep()};
+  $('next').onclick=()=>{if(!LP.ok)return;stopLessonAudio();
+    if(LP.i<n-1){LP.i++;st.lstep[les.id]=LP.i;save();renderStep();play.scrollIntoView({block:'nearest'})}else finishLesson()};
+}
+const stepOk=()=>{LP.ok=true;const b=$('next');if(b){b.disabled=false;b.classList.add('rdy')}};
+const neckShow=items=>{const s={};(items||[]).forEach(n=>{const w=n.si!=null&&n.n!=null?[n.si+'-'+n.n]:where(n.mid);w.forEach(x=>{if(marks[x])s[x]='show'})});paint(s)};
+const posOf=n=>n.si!=null&&n.n!=null&&marks[n.si+'-'+n.n]?[n.si+'-'+n.n]:where(n.mid).slice(0,1);
+function renderStep(){
+  stopLessonAudio();const s=LP.les.steps[LP.i];LP.ok=false;LP.row=0;LP.miss=0;
+  const R={say:stSay,listen:stListen,tap:stTap,drill:stDrill,order:stOrder,mc:stMc,check:stCheck,tune:stTune,rhythm:stRhythm,along:stAlong}[s.k];
+  R(s);
+}
+function staffFor(s){return s.seq?`<div class="stfwrap wide">${score(s.seq,{ts:s.ts,names:s.names,color:true})}</div>`:s.notes?`<div class="stfwrap wide">${score(s.notes.map(n=>({n,d:1})),{hl:s.hl,color:true})}</div>`:''}
+function stSay(s){stepShell(`<p class="lp">${tx(s.t)}</p>${staffFor(s)}${s.practice?`<div class="row"><button class="btn" id="gop">${tx(UI.toPractice)}</button></div>`:''}`);
+  neckShow(s.neck||s.notes||[]);if($('gop'))$('gop').onclick=()=>{finishLesson(true);go('practice')};stepOk()}
+function stListen(s){
+  stepShell(`<p class="lp">${tx(s.t)}</p><div class="stfwrap wide" id="lsc">${score(s.seq,{ts:s.ts,names:s.names})}</div><div class="row"><button class="btn pri" id="lplay">${tx(UI.play)}</button></div>`);
+  neckShow(s.seq.map(e=>e.n).filter(Boolean));
+  $('lplay').onclick=()=>runSeq({seq:s.seq,bpm:s.bpm||80,ts:s.ts,onNote:(k,e)=>{$('lsc').innerHTML=score(s.seq,{ts:s.ts,cur:k,names:s.names});if(e.n){const st2={};posOf(e.n).forEach(x=>st2[x]='sel');paint(st2)}},onEnd:()=>{if(!$('lsc'))return;$('lsc').innerHTML=score(s.seq,{ts:s.ts,names:s.names});neckShow(s.seq.map(e=>e.n).filter(Boolean));stepOk()}});
+}
+function stTap(s){
+  const it=s.target;
+  stepShell(`<p class="lp">${tx(s.t)}</p><div class="tapq"><div class="stfwrap">${score([{n:it,d:1}],{color:true})}</div><div><p class="meta">${tx(UI.tapTry)}</p><div class="row"><button class="btn" id="lhear">${tx(UI.hear)}</button></div></div></div>`);
+  paint({});$('lhear').onclick=()=>pluckMid(it.mid);
+  $('neckband').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function lessonTap(id){
+  if(!LP||LP.ok)return;const s=LP.les.steps[LP.i];if(s.k!=='tap')return;
+  const m=marks[id],it=s.target,fb=$('fb'),mid=60+st.tun[m.si]+m.f.s;
+  if(m.si===it.si&&mid===it.mid){paint({[id]:'sel'});chime('ok');fb.className='fb ok';fb.textContent=tx(UI.tapOk(it.name,it.n));addXp(5);stepOk();$('next').focus({preventScroll:true});return}
+  LP.miss++;chime('no');const st2={[id]:'bad'};
+  if(LP.miss>=2){const tid=it.si+'-'+it.n;if(marks[tid])st2[tid]='target'}
+  paint(st2);fb.className='fb no';fb.textContent=(m.si!==it.si?tx(UI.tapWrongS(SN(it.si))):tx(UI.tapWrong(m.f.name,SN(m.si))))+(LP.miss>=2?' '+tx(UI.tapHint(it.n)):'');
+}
+function stDrill(s){
+  stepShell(`<p class="lp">${tx(UI.drill(s.need))}</p><div id="lq"></div><p class="meta" id="lrow">${tx(UI.row(0,s.need))}</p>`);drillQ(s);
+}
+function drillQ(s){
+  const it=pickW(s.pool,n=>n.name),box=$('lq');if(!box)return;LP.q={it,tried:0};qT=performance.now();paint({});
+  box.innerHTML=`<div class="stfwrap">${staff([{x:190,idx:it.idx,acc:it.acc}],330)}</div>${ansBtns([...new Set(s.pool.map(n=>n.name))])}`;
+  box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    if(LP.q.done)return;const ok=b.dataset.a===it.name,fb=$('fb');let r=null;if(!LP.q.tried)r=record(it.name,ok,since());LP.q.tried=1;
+    if(!ok){chime('no');b.classList.add('no');LP.row=0;$('lrow').textContent=tx(UI.row(0,s.need));fb.className='fb no';fb.textContent=hintFor(it,b.dataset.a);return}
+    LP.q.done=1;LP.row++;b.classList.add('ok');chime('ok');setTimeout(()=>pluckMid(it.mid),200);const p={};where(it.mid).forEach(x=>p[x]='target');paint(p);
+    fb.className='fb ok';fb.textContent=`${t('yes')}: ${it.name}.${gain(r)}`;$('lrow').textContent=tx(UI.row(Math.min(LP.row,s.need),s.need));
+    if(LP.row>=s.need&&!LP.ok){stepOk();return}
+    if(!LP.ok)LT.push(setTimeout(()=>{if(LP&&LP.les.steps[LP.i]===s){$('fb').textContent='';drillQ(s)}},1000));
+  });
+}
+function stOrder(s){
+  stepShell(`<div id="lq"></div><p class="meta" id="lrow">${tx(UI.row(0,s.need))}</p>`);orderQ(s);
+}
+function orderQ(s){
+  const k=pickW([0,1,2,3,4,5,6],k=>NAT[(k+1)%7]),a=NAT[k],right=NAT[(k+1)%7],box=$('lq');if(!box)return;LP.q={right,a,tried:0};qT=performance.now();
+  box.innerHTML=`<p class="oq">${t('orderQ',a)}</p>${ansBtns(NAT)}`;
+  box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    if(LP.q.done)return;const ok=b.dataset.a===right,fb=$('fb');if(!LP.q.tried)record(right,ok,since());LP.q.tried=1;
+    if(!ok){chime('no');b.classList.add('no');LP.row=0;$('lrow').textContent=tx(UI.row(0,s.need));fb.className='fb no';fb.textContent=t('orderNot',b.dataset.a,a);return}
+    LP.q.done=1;LP.row++;b.classList.add('ok');chime('ok');fb.className='fb ok';fb.textContent=`${t('yes')}: ${right}.`;$('lrow').textContent=tx(UI.row(Math.min(LP.row,s.need),s.need));
+    if(LP.row>=s.need&&!LP.ok){stepOk();return}
+    if(!LP.ok)LT.push(setTimeout(()=>{if(LP&&LP.les.steps[LP.i]===s){$('fb').textContent='';orderQ(s)}},900));
+  });
+}
+function stMc(s){
+  stepShell(`<p class="oq">${tx(s.t)}</p><div class="opts">${s.opts.map((o,k)=>`<button class="btn opt" data-k="${k}">${tx(o)}</button>`).join('')}</div>`);paint({});
+  play.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(LP.ok)return;const ok=+b.dataset.k===s.ok,fb=$('fb');
+    if(ok){b.classList.add('ok');chime('ok');fb.className='fb ok';fb.textContent=tx(s.why);addXp(5);stepOk();$('next').focus({preventScroll:true})}
+    else{b.classList.add('no');chime('no');fb.className='fb no';fb.textContent=st.lang==='tr'?'Tekrar dene.':'Not quite. Try again.'}});
+}
+function stCheck(s){
+  stepShell(`<p class="lp">${tx(s.t)}</p><ul class="clist">${s.items.map((it,k)=>`<li><label class="chk" for="ck${k}"><input type="checkbox" id="ck${k}"> <span>${tx(it)}</span></label></li>`).join('')}</ul>`);paint({});
+  const all=[...play.querySelectorAll('.clist input')];all.forEach(c=>c.onchange=()=>{if(all.every(x=>x.checked))stepOk()});
+}
+function stTune(s){
+  stepShell(`<p class="lp">${tx(s.t)}</p><div class="tune">${[0,1,2].map(si=>`<div class="trow"><b>${cap(SN(si))}</b><span class="tn" style="color:${col(itemAt(si,0).b)}">${opn(si)}</span>
+    <button class="btn" data-pl="${si}">${tx(UI.play)}</button><button class="btn drn" data-dr="${si}" aria-pressed="false">${tx(UI.drone)}</button>
+    <label class="chk" for="tu${si}"><input type="checkbox" id="tu${si}"> ${tx(UI.tuneOk)}</label></div>`).join('')}</div><div class="row"><button class="btn ghost" id="tskip">${tx(UI.skip)}</button></div>`);
+  neckShow([0,1,2].map(si=>itemAt(si,0)));
+  const f=si=>freq(st.tun[si],0);
+  play.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const si=+b.dataset.pl;pluck(f(si));const p={};p[si+'-0']='sel';paint(p)});
+  play.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')==='true';droneOff();if(!on){droneOn(f(+b.dataset.dr));b.setAttribute('aria-pressed','true')}});
+  const cs=[0,1,2].map(si=>$('tu'+si));cs.forEach(c=>c.onchange=()=>{if(cs.every(x=>x.checked)){droneOff();stepOk()}});
+  $('tskip').onclick=()=>{droneOff();stepOk()};
+}
+function stRhythm(s){
+  const T=tsInfo(s.ts),bars=Math.ceil((s.on[s.on.length-1]+.01)/T.bar),seq=s.on.map((x,k)=>Q(5,(k<s.on.length-1?s.on[k+1]:bars*T.bar)-x));
+  stepShell(`<p class="lp">${tx(s.t)}</p><div class="stfwrap wide" id="lsc">${score(seq,{ts:s.ts,names:false})}</div>
+  <div class="padrow"><button class="btn pri" id="rgo">${tx(UI.tapStart)}</button><button class="pad" id="pad" disabled>${tx(UI.tapPad)}</button><p class="meta" id="rst">${tx(UI.tapKey)}</p></div>`);
+  paint({[ '0-0']:'show','1-0':'show','2-0':'show'});
+  const pad=$('pad');
+  const hit=()=>{if(!LP.run)return;LP.taps.push(performance.now());pad.classList.remove('hit');void pad.offsetWidth;pad.classList.add('hit');pluck(freq(st.tun[0],0)*.5)};
+  pad.onpointerdown=e=>{e.preventDefault();hit()};
+  LP.hit=hit;
+  $('rgo').onclick=()=>{
+    LP.taps=[];LP.run=true;pad.disabled=false;$('rgo').disabled=true;$('fb').textContent='';$('rst').textContent=tx(UI.countIn);
+    const r=runSeq({seq,bpm:s.bpm,ts:s.ts,melody:false,countIn:true,onNote:k=>{if(k===0)$('rst').textContent=tx(UI.tapGo);$('lsc').innerHTML=score(seq,{ts:s.ts,cur:k,names:false})},
+      onEnd:()=>{LP.run=false;pad.disabled=true;$('rgo').disabled=false;$('rgo').textContent=tx(UI.again);$('lsc').innerHTML=score(seq,{ts:s.ts,names:false});
+        const exp=s.on.map(x=>r.p0+(r.ci+x)*r.beatMs),used=new Set();let h=0;
+        exp.forEach(e=>{let bi=-1,bd=1e9;LP.taps.forEach((tp,j)=>{const d=Math.abs(tp-e);if(!used.has(j)&&d<bd){bd=d;bi=j}});if(bi>=0&&bd<=170){used.add(bi);h++}});
+        const extra=LP.taps.length-used.size,pass=h/exp.length>=.75&&extra<=2,fb=$('fb');
+        $('rst').textContent=tx(UI.tapRes(h,exp.length));fb.className='fb '+(pass?'ok':'no');fb.textContent=tx(pass?UI.tapPass:UI.tapFail);
+        if(pass){chime('ok');addXp(10);stepOk()}else chime('no')}});
+  };
+}
+function stAlong(s){
+  const bpm0=s.bpm||60;LP.bpm=LP.bpm||bpm0;
+  stepShell(`<p class="lp">${tx(s.t||UI.alongHint)}</p>${s.t?`<p class="meta">${tx(UI.alongHint)}</p>`:''}<div class="stfwrap wide" id="lsc">${score(s.seq,{ts:s.ts})}</div>
+  <div class="along"><label for="bpm">${tx(UI.tempo)} <b id="bpmv">${LP.bpm}</b></label><input type="range" id="bpm" min="40" max="120" step="2" value="${LP.bpm}">
+  <label class="chk" for="gd"><input type="checkbox" id="gd" checked> ${tx(UI.guide)}</label></div>
+  <div class="row"><button class="btn" id="alis">${tx(UI.listen)}</button><button class="btn pri" id="aplay">${tx(UI.along)}</button><button class="btn" id="astop">${tx(UI.stop)}</button><button class="btn" id="adone" hidden>${tx(UI.played)}</button></div>`);
+  neckShow(s.seq.map(e=>e.n).filter(Boolean));
+  $('bpm').oninput=()=>{LP.bpm=+$('bpm').value;$('bpmv').textContent=LP.bpm};
+  const go2=(melody,ci)=>runSeq({seq:s.seq,bpm:LP.bpm,ts:s.ts,melody,countIn:ci,onNote:(k,e)=>{if(!$('lsc'))return;$('lsc').innerHTML=score(s.seq,{ts:s.ts,cur:k});if(e.n){const p={};posOf(e.n).forEach(x=>p[x]='sel');paint(p)}},
+    onEnd:()=>{if(!$('lsc'))return;$('lsc').innerHTML=score(s.seq,{ts:s.ts});neckShow(s.seq.map(e=>e.n).filter(Boolean));if(ci){$('adone').hidden=false;const fb=$('fb');fb.className='fb ok';fb.textContent=tx(UI.alongDone)}}});
+  $('alis').onclick=()=>go2(true,false);
+  $('aplay').onclick=()=>go2($('gd').checked,true);
+  $('astop').onclick=()=>{stopLessonAudio();$('lsc').innerHTML=score(s.seq,{ts:s.ts});neckShow(s.seq.map(e=>e.n).filter(Boolean))};
+  $('adone').onclick=()=>{addXp(10);stepOk();$('adone').hidden=true;$('next').focus({preventScroll:true})};
+}
+function finishLesson(quiet){
+  const les=LP.les,first=!st.ldone[les.id];st.ldone[les.id]=1;delete st.lstep[les.id];
+  if(first){addXp(40);chime('up');confetti()}checkBadges();save();stats();
+  if(quiet)return;
+  const L=LES(),nx=L[L.indexOf(les)+1];
+  play.innerHTML=`<div class="fin"><div class="big">✓</div><h2>${tx(UI.done)}</h2><p class="meta">${tx(les.h)}${first?' · '+tx(UI.xp):''}</p>
+  <div class="row">${nx?`<button class="btn pri" id="next">${tx(UI.nextL)}</button>`:`<button class="btn pri" id="next">${tx(UI.toPractice)}</button>`}<button class="btn" id="lall">${tx(UI.all)}</button></div></div>`;
+  paint({});
+  $('next').onclick=()=>{if(nx){st.lopen=nx.id;save();learn()}else{st.lopen=null;save();go('practice')}};
+  $('lall').onclick=()=>{st.lopen=null;save();learn()};
+  st.lopen=null;save();
+}
+document.addEventListener('keydown',e=>{
+  if(!LP||st.mode!=='learn'||!LP.run)return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();LP.hit&&LP.hit()}
+},true);
+
+
+/* ---------- modes, language, settings ---------- */
+const VIEW={learn:'lessons',read:'practice',name:'practice',find:'practice',explore:'neck'},VIEWS=['lessons','practice','neck','progress','options'];
+const isPlay=v=>v==='lessons'||v==='practice'||v==='neck';
+function showView(v){
+  st.view=v;save();
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  $('neckband').hidden=$('playband').hidden=!isPlay(v);
+  $('pickband').hidden=v!=='practice'&&v!=='neck';$('subtabs').hidden=v!=='practice';
+  document.querySelector('.sub').hidden=v!=='lessons';
+  $('content').dataset.v=v;$('scrTitle').textContent=t({lessons:'tLearn',practice:'navPractice',neck:'tExplore',progress:'navProgress',options:'navOptions'}[v]);
+  $('progressband').hidden=v!=='progress';$('optionsband').hidden=v!=='options';
+  if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v)}catch(e){}}
+  if(isPlay(v))draw();
+}
+function stopPlay(){clearTimeout(lt);clearTimeout(at);chal=null;clearInterval(chT);sel=null;paint()}
+function go(v){
+  if(!VIEWS.includes(v))v='lessons';
+  if(v==='lessons')setMode('learn');
+  else if(v==='neck')setMode('explore');
+  else if(v==='practice')setMode(['read','name','find'].includes(st.mode)?st.mode:'read');
+  else{stopPlay();showView(v);stats()}
+  scrollTo({top:0});
+}
+function setMode(mo,keep){
+  stopLessonAudio();
+  showView(VIEW[mo]);
+  document.querySelectorAll('#subtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mo));
+  st.mode=mo;save();clearTimeout(lt);clearTimeout(at);
+  if(!keep)focus=null;if(!(keep&&chal&&mo==='read')){chal=null;clearInterval(chT)}
+  if(kScale()!==K)draw();
+  sel=null;paint();
+  ({learn,read:newRead,explore,name:newName,find:newFind})[mo]();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.querySelectorAll('#subtabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==st.view)go(h)});
+function applyLang(){
+  document.documentElement.lang=st.lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.lang));
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{st.lang=b.dataset.l;save();applyLang();refresh(true)});
+['t0','t1','t2'].forEach((x,i)=>{$(x).innerHTML=PC.map((n,k)=>`<option value="${k}">${n} (${LET[k]})</option>`).join('');$(x).value=st.tun[i];
+  $(x).onchange=()=>{st.tun[i]=+$(x).value;syncPreset();refresh()}});
+function syncPreset(){const v=st.tun.join(',');$('preset').value=[...$('preset').options].some(o=>o.value===v)?v:''}
+$('preset').onchange=()=>{const v=$('preset').value;if(!v)return;st.tun=v.split(',').map(Number);['t0','t1','t2'].forEach((x,i)=>$(x).value=st.tun[i]);refresh()};
+$('rng').value=st.rmin+','+st.rmax;$('rng').onchange=()=>{[st.rmin,st.rmax]=$('rng').value.split(',').map(Number);refresh()};
+$('inacc').checked=st.acc;$('inacc').onchange=()=>{st.acc=$('inacc').checked;refresh()};
+$('inkoma').checked=st.koma;$('inkoma').onchange=()=>{st.koma=$('inkoma').checked;refresh()};
+$('maxf').value=st.maxf;$('maxf').onchange=()=>{st.maxf=+$('maxf').value;refresh()};
+$('names').checked=st.names;$('names').onchange=()=>{st.names=$('names').checked;save();paint()};
+$('sound').checked=st.sound;$('sound').onchange=()=>{st.sound=$('sound').checked;save()};
+$('reset').onclick=()=>{Object.assign(st,{stats:{},mast:{},badges:{},xp:0,daily:{d:'',n:0},dstreak:0,dlast:'',cbest:0,fl:0,frow:0,streak:0,best:0,right:0,total:0,ldone:{}});save();stats();if(isPlay(st.view))setMode(st.mode)};
+function table(){
+  $('table').innerHTML=`<table><thead><tr><th>${t('fret')}</th>${t('strS').map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>`+
+  Array.from({length:18},(_,n)=>`<tr><td>${n||t('open')}</td>${[0,1,2].map(si=>{const f=fretInfo(st.tun[si],n);return `<td style="color:${f.kind==='nat'?col(f.b):'var(--ink)'};${f.kind==='nat'?'font-weight:700':''}">${f.full}</td>`}).join('')}</tr>`).join('')+'</tbody></table>';
+}
+function legend(){$('legend').innerHTML=NAT.map(n=>`<span><i style="background:${col(n)}"></i>${n}</span>`).join('')+`<span>○ ♯/♭</span><span>${t('lgKoma')}</span><span>${t('lgStr')}: üst ${PC[st.tun[0]]}, orta ${PC[st.tun[1]]}, alt ${PC[st.tun[2]]}</span>`}
+function refresh(keep){save();legend();table();stats();if(isPlay(st.view))setMode(st.mode,keep);else showView(st.view)}
+applyLang();syncPreset();legend();table();stats();draw();
+{const h=location.hash.slice(1);go(VIEWS.includes(h)?h:(st.view&&VIEWS.includes(st.view)?st.view:VIEW[st.mode]||'lessons'))}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target,tn=tg.tagName,k=e.key;
+  if(tn==='INPUT'||tn==='SELECT'||tn==='TEXTAREA')return;
+  const bs=[...play.querySelectorAll('.ans [data-a]')];
+  if(k.length===1&&bs.length===7&&bs.every(b=>isNat(b.dataset.a))){
+    const n='1234567'.includes(k)?+k-1:'drmfslt'.indexOf(k.toLowerCase());
+    if(n>=0){e.preventDefault();bs.find(b=>b.dataset.a===NAT[n])?.click();return}
+  }
+  if((k==='Enter'||k===' ')&&!['BUTTON','A','SUMMARY'].includes(tn)&&!tg.closest('[role=button]')){const nx=$('next');if(nx&&!nx.disabled){e.preventDefault();nx.click()}}
+});
+}
+</script>
+</body>
+</html>
