@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bağlama note trainer</title>
-<meta name="claude:search" content="A bilingual (Turkish and English) web app for learning to read music notes in solfège (Do Re Mi Fa Sol La Si) on the treble staff for the long-neck (uzun sap) bağlama. Short lessons, adaptive practice that targets weak notes, a drawn bağlama with tied frets where every perde can be tapped and heard, and gamified progress: XP, levels, badges, a daily goal and a 60-second challenge. Side navigation on desktop, bottom tab bar on phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
 <style>
@@ -217,7 +216,6 @@ body{font-size:17px}
   .ans .btn::before{width:9px;height:9px}
   #toast{bottom:84px}
 }
-claude-share{--claude-background:var(--panel);--claude-color:var(--ink);--claude-radius:12px;--claude-height:44px}
 
 /* course */
 .hero{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#1c4a3f,#2a2218);border:1px solid var(--acc);border-radius:16px;padding:18px 20px;margin-bottom:14px}
@@ -280,7 +278,6 @@ claude-share{--claude-background:var(--panel);--claude-color:var(--ink);--claude
         <button id="l-tr" data-l="tr" aria-pressed="false" title="Türkçe">TR</button>
         <button id="l-en" data-l="en" aria-pressed="true" title="English">EN</button>
       </div>
-      <claude-share></claude-share>
     </header>
 
     <main class="content" id="content">
@@ -490,7 +487,6 @@ if(!st.lang)st.lang=(navigator.language||'').toLowerCase().startsWith('tr')?'tr'
 if(!st.ldone)st.ldone={};for(const k of ['mast','badges'])if(!st[k]||typeof st[k]!=='object')st[k]={};if(!st.daily||typeof st.daily!=='object')st.daily={d:'',n:0};if(st.les==null)st.les=0;
 if(st.acc===undefined){st.acc=st.lvl>=2;st.koma=st.lvl>=3}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-window.claude?.hot?.snapshot?.(()=>st);
 const t=(k,...a)=>{const v=T[st.lang][k]??T.en[k];return typeof v==='function'?v(...a):v};
 const $=id=>document.getElementById(id);
 
