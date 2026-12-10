@@ -1368,7 +1368,7 @@ function applyLang(){
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.lang));
 }
-document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{st.lang=b.dataset.l;save();applyLang();draw();refresh(true)});
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{st.lang=b.dataset.l;save();tq.length=0;$('toast').classList.remove('show');$('toast').textContent='';applyLang();draw();refresh(true)});
 ['t0','t1','t2'].forEach((x,i)=>{$(x).innerHTML=PC.map((n,k)=>`<option value="${k}">${n} (${LET[k]})</option>`).join('');$(x).value=st.tun[i];
   $(x).onchange=()=>{st.tun[i]=+$(x).value;syncPreset();refresh()}});
 function syncPreset(){const v=st.tun.join(',');$('preset').value=[...$('preset').options].some(o=>o.value===v)?v:''}
