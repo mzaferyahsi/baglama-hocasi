@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bağlama note trainer</title>
+<meta name="description" content="Learn to read notes in Do Re Mi and play them on the long-neck bağlama. Lessons, adaptive practice and a tappable neck, in English and Turkish.">
+<meta name="theme-color" content="#22150e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bağlama">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
 <style>
@@ -260,6 +266,7 @@ body{font-size:17px}
 #neck .cell .hov{fill:#fff;opacity:0}#neck .cell:hover .hov{opacity:.16}#neck .cell:focus-visible .hov{opacity:.25;stroke:var(--acc);stroke-width:2}
 .flowhud{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 10px;padding:10px 14px;border:1px solid var(--edge);border-radius:12px;background:var(--panel2)}
 .flowhud>div:first-child{display:flex;flex-direction:column;line-height:1.3}.flowhud .xpbar{flex:1 1 160px;max-width:300px}
+@media (max-width:760px){.seg{overflow-x:auto;scrollbar-width:none}.seg button{white-space:nowrap;padding:0 12px;font-size:15px;flex:1 0 auto}}
 </style>
 </head>
 <body>
@@ -299,6 +306,11 @@ body{font-size:17px}
           <label class="tog" for="nat"><input type="checkbox" id="nat" checked disabled><span>Do–Si</span></label>
           <label class="tog" for="inacc"><input type="checkbox" id="inacc"><span>♯ ♭</span></label>
           <label class="tog" for="inkoma"><input type="checkbox" id="inkoma"><span data-t="komaChip"></span></label>
+        </fieldset>
+        <fieldset class="pick" id="strpick"><legend data-t="strPick"></legend>
+          <label class="tog" for="ss0"><input type="checkbox" id="ss0"><span data-t="s0"></span></label>
+          <label class="tog" for="ss1"><input type="checkbox" id="ss1"><span data-t="s1"></span></label>
+          <label class="tog" for="ss2"><input type="checkbox" id="ss2"><span data-t="s2"></span></label>
         </fieldset>
       </section>
 
@@ -386,7 +398,7 @@ west:'Western name',quarterDown:l=>`${l}, lowered by about a quarter tone`,quart
 centsAbove:(c,o)=>`About ${c} cents above the open ${o}.`,komaUse:'Microtone frets sit between the half steps; makams like Uşşak, Hüseyni and Segah need them.',
 exTitle:'Tap any fret on the neck',exBody:"You'll hear it and see its name here. Filled circles are the natural notes Do Re Mi Fa Sol La Si; outlined ones are ♯ and ♭; dashed ones are microtone frets.",
 ladderOn:'Play every note on',ladderGo:'Play up the string',
-tFlow:'Continuous',flowTitle:'Continuous learning',flowLearned:(a,b)=>`${a} of ${b} notes unlocked`,flowFindOn:s=>`Tap it on the ${s}.`,flowShow:'Show answer',flowAnswerIs:a=>`The answer is ${a}.`,flowNew:'New note',flowIntro:(n,p)=>`Meet ${n}. On your bağlama: ${p}. Listen, find it on the neck below, then carry on.`,flowGotIt:'Got it →',
+tFlow:'Continuous',strPick:'Strings',flowTitle:'Continuous learning',flowLearned:(a,b)=>`${a} of ${b} notes unlocked`,flowFindOn:s=>`Tap it on the ${s}.`,flowShow:'Show answer',flowAnswerIs:a=>`The answer is ${a}.`,flowNew:'New note',flowIntro:(n,p)=>`Meet ${n}. On your bağlama: ${p}. Listen, find it on the neck below, then carry on.`,flowGotIt:'Got it →',
 nameQ:'What note is the highlighted fret?',hearAgain:'Hear it again',next:'Next',yes:'Yes',not:n=>`Not ${n}. Try again.`,
 findQ:'Find this note on the neck',onThe:'on the',frets0:'frets',showMe:'Show me',yesFret:n=>n?`Yes, fret ${n}.`:'Yes, the open string.',alsoAt:' It also appears at the other ringed fret.',
 wrongStr:(a,b)=>`That's the ${a}. Look on the ${b}.`,thatIs:n=>`That's ${n}. Try again.`,
@@ -430,7 +442,7 @@ west:'Batı adı',quarterDown:l=>`${l}, yaklaşık çeyrek ses pes`,quarterUp:l=
 centsAbove:(c,o)=>`Açık ${o} sesinden yaklaşık ${c} sent yukarıda.`,komaUse:'Koma perdeler yarım seslerin arasındadır; Uşşak, Hüseyni ve Segah gibi makamlar bunlara ihtiyaç duyar.',
 exTitle:'Saptaki herhangi bir perdeye dokun',exBody:'Sesini duyar, adını burada görürsün. Dolu daireler Do Re Mi Fa Sol La Si doğal notalarıdır; çerçeveli olanlar ♯ ve ♭, kesikli olanlar koma perdelerdir.',
 ladderOn:'Şu teldeki tüm notaları çal:',ladderGo:'Teli yukarı çal',
-tFlow:'Sürekli',flowTitle:'Sürekli öğrenme',flowLearned:(a,b)=>`${b} notadan ${a} tanesi açıldı`,flowFindOn:s=>`${s} üzerinde dokun.`,flowShow:'Cevabı göster',flowAnswerIs:a=>`Doğrusu: ${a}.`,flowNew:'Yeni nota',flowIntro:(n,p)=>`${n} ile tanış. Bağlamanda: ${p}. Dinle, aşağıdaki sapta bul ve devam et.`,flowGotIt:'Anladım →',
+tFlow:'Sürekli',strPick:'Teller',flowTitle:'Sürekli öğrenme',flowLearned:(a,b)=>`${b} notadan ${a} tanesi açıldı`,flowFindOn:s=>`${cap(s)} üzerinde dokun.`,flowShow:'Cevabı göster',flowAnswerIs:a=>`Doğrusu: ${a}.`,flowNew:'Yeni nota',flowIntro:(n,p)=>`${n} ile tanış. Bağlamanda: ${p}. Dinle, aşağıdaki sapta bul ve devam et.`,flowGotIt:'Anladım →',
 nameQ:'İşaretli perde hangi nota?',hearAgain:'Tekrar dinle',next:'Sonraki',yes:'Doğru',not:n=>`${n} değil. Tekrar dene.`,
 findQ:'Bu notayı sapta bul',onThe:'',frets0:'perdeler',showMe:'Göster',yesFret:n=>n?`Doğru, ${n}. perde.`:'Doğru, açık tel.',alsoAt:' Halkalı diğer perdede de var.',
 wrongStr:(a,b)=>`Bu ${a}. ${b} üzerinde ara.`,thatIs:n=>`Bu ${n}. Tekrar dene.`,
@@ -472,6 +484,7 @@ if(!st.tv2){st.tun=[7,2,9];st.tv2=1}
 if(!st.lang)st.lang=(navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en';
 if(!st.ldone)st.ldone={};for(const k of ['mast','badges'])if(!st[k]||typeof st[k]!=='object')st[k]={};if(!st.daily||typeof st.daily!=='object')st.daily={d:'',n:0};if(st.les==null)st.les=0;
 if(st.acc===undefined){st.acc=st.lvl>=2;st.koma=st.lvl>=3}
+if(!Array.isArray(st.strs)||st.strs.length!==3||!st.strs.some(Boolean))st.strs=[1,1,1];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const t=(k,...a)=>{const v=T[st.lang][k]??T.en[k];return typeof v==='function'?v(...a):v};
 const $=id=>document.getElementById(id);
@@ -636,7 +649,7 @@ svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.c
 
 /* ---------- shared quiz helpers ---------- */
 const play=$('play');
-const visible=()=>Object.entries(marks).filter(([id,m])=>lvlOk(m.f));
+const visible=()=>Object.entries(marks).filter(([id,m])=>lvlOk(m.f)&&st.strs[m.si]);
 /* ---------- adaptive learning + gamification ---------- */
 const FL=3000,GOAL=20,ADV=1100;
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -797,7 +810,7 @@ const SYM={'1':'♯','-1':'♭','-0.5':'↓','0.5':'↑','0':''};
 const N=(idx,acc=0)=>{const li=((idx%7)+7)%7,oct=Math.floor(idx/7);return{idx,acc,li,b:NAT[li],name:NAT[li]+SYM[String(acc)],mid:60+12*oct+NSEM[li]+acc}};
 function pool(){
   const seen={},out=[];
-  [0,1,2].forEach(si=>{for(let n=0;n<=23;n++){const f=fretInfo(st.tun[si],n);if(!lvlOk(f))continue;
+  [0,1,2].filter(si=>st.strs[si]).forEach(si=>{for(let n=0;n<=st.maxf;n++){const f=fretInfo(st.tun[si],n);if(!lvlOk(f))continue;
     const mid=60+st.tun[si]+f.s;if(seen[mid])continue;seen[mid]=1;
     const acc=f.kind==='nat'?0:f.name.includes('♯')?1:f.name.includes('♭')?-1:f.name.includes('↓')?-.5:.5;
     const li=NAT.indexOf(f.b),oct=Math.round((mid-acc-NSEM[li]-60)/12);
@@ -1246,7 +1259,7 @@ function flowList(){
   const L=FLOW_NAT.map(i=>N(i));
   if(st.acc)FLOW_ACC.forEach(([i,a])=>L.push(N(i,a)));
   if(st.koma)FLOW_KOMA.forEach(([i,a])=>L.push(N(i,a)));
-  return L.filter(n=>where(n.mid).length);
+  return L.filter(n=>where(n.mid).some(i=>st.strs[marks[i].si]));
 }
 const flowKey=n=>n.idx+':'+n.acc;
 function flowState(){if(!st.flow||typeof st.flow!=='object')st.flow={};const f=st.flow;if(!Array.isArray(f.on))f.on=[];if(typeof f.n!=='number')f.n=0;if(typeof f.k!=='number')f.k=0;return f}
@@ -1263,7 +1276,7 @@ function flow(){
   clearTimeout(at);const F=flowState(),{L,on,fresh}=flowUnlocked();
   if(fresh)return flowIntro(fresh,L,on);
   const it=pickW(on,n=>n.name),kinds=['read','read','name','find'],kind=kinds[(F.k++)%kinds.length];
-  const pos=where(it.mid);let id=pos[Math.floor(Math.random()*pos.length)];
+  const pos=where(it.mid).filter(i=>st.strs[marks[i].si]);let id=pos[Math.floor(Math.random()*pos.length)];
   fq={it,kind,id,tries:0,done:false};qT=performance.now();tries=0;
   const names=[...new Set(on.map(n=>n.name))];
   const head=`<div class="flowhud"><div><b>${t('flowTitle')}</b><span class="meta">${t('flowLearned',on.length,L.length)}</span></div><div class="xpbar"><i style="width:${100*on.length/L.length}%"></i></div></div>`;
@@ -1272,7 +1285,7 @@ function flow(){
   else if(kind==='name'){paint({[id]:'q'});pluck(freq(st.tun[marks[id].si],marks[id].f.cents));const m=marks[id];
     body=`<h2>${t('nameQ')}</h2><p class="meta">${cap(t('str')[m.si])}, ${fretTxt(m.f.n)}</p>${ansBtns(choices(it.name,names))}`}
   else{paint({});const si=marks[id].si;fq.si=si;
-    body=`<h2>${t('findQ')}</h2><div class="tapq"><div class="stfwrap">${staff([{x:190,idx:it.idx,acc:it.acc,color:col(it.b),label:it.name}],330)}</div><p class="meta">${t('flowFindOn',cap(t('str')[si]))}</p></div>`}
+    body=`<h2>${t('findQ')}</h2><div class="tapq"><div class="stfwrap">${staff([{x:190,idx:it.idx,acc:it.acc,color:col(it.b),label:it.name}],330)}</div><p class="meta">${t('flowFindOn',t('str')[si])}</p></div>`}
   play.innerHTML=`${head}${body}<p class="fb" id="fb"></p><div class="row"><button class="btn" id="fhear">${t('hear')}</button><button class="btn" id="fskip">${t('flowShow')}</button><button class="btn pri" id="next">${t('next')}</button></div>`;
   play.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>flowAnswer(b.dataset.a===it.name,b));
   $('fhear').onclick=()=>pluckMid(it.mid);
@@ -1320,7 +1333,7 @@ function showView(v){
   st.view=v;save();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
   $('neckband').hidden=$('playband').hidden=!isPlay(v);
-  $('pickband').hidden=v!=='practice'&&v!=='neck';$('subtabs').hidden=v!=='practice';
+  $('pickband').hidden=v!=='practice'&&v!=='neck';$('strpick').hidden=v!=='practice';$('subtabs').hidden=v!=='practice';
   document.querySelector('.sub').hidden=v!=='lessons';
   $('content').dataset.v=v;$('scrTitle').textContent=t({lessons:'tLearn',practice:'navPractice',neck:'tExplore',progress:'navProgress',options:'navOptions'}[v]);
   $('progressband').hidden=v!=='progress';$('optionsband').hidden=v!=='options';
@@ -1351,6 +1364,7 @@ document.querySelectorAll('#subtabs button').forEach(b=>b.onclick=()=>setMode(b.
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==st.view)go(h)});
 function applyLang(){
   document.documentElement.lang=st.lang;
+  document.title=t('title');
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.lang));
 }
@@ -1361,6 +1375,7 @@ function syncPreset(){const v=st.tun.join(',');$('preset').value=[...$('preset')
 $('preset').onchange=()=>{const v=$('preset').value;if(!v)return;st.tun=v.split(',').map(Number);['t0','t1','t2'].forEach((x,i)=>$(x).value=st.tun[i]);refresh()};
 $('rng').value=st.rmin+','+st.rmax;$('rng').onchange=()=>{[st.rmin,st.rmax]=$('rng').value.split(',').map(Number);refresh()};
 $('inacc').checked=st.acc;$('inacc').onchange=()=>{st.acc=$('inacc').checked;refresh()};
+[0,1,2].forEach(i=>{const c=$('ss'+i);c.checked=!!st.strs[i];c.onchange=()=>{st.strs[i]=c.checked?1:0;if(!st.strs.some(Boolean)){st.strs[i]=1;c.checked=true}refresh()}});
 $('inkoma').checked=st.koma;$('inkoma').onchange=()=>{st.koma=$('inkoma').checked;refresh()};
 $('maxf').value=st.maxf;$('maxf').onchange=()=>{st.maxf=+$('maxf').value;refresh()};
 $('names').checked=st.names;$('names').onchange=()=>{st.names=$('names').checked;save();paint()};
