@@ -11,4 +11,4 @@ Single static `index.html`, no build step. Served with GitHub Pages.
 
 ## Folk songs
 
-The *Folk songs* unit teaches three anonymous türküler from the TRT repertoire, simplified for beginners (ornaments removed): Kırmızı Gül Demet Demet, Daldalan and Çanakkale İçinde. Each song shows lyrics and fret numbers under the notes and is practised phrase by phrase with play-along.
+The *Folk songs* unit teaches anonymous türküler from the TRT repertoire, simplified for beginners (ornaments removed) and ordered from easiest to hardest. Every song shows, under each note, the lyric syllable, the note name, the fret, the left-hand finger (0 open, 1 index, 2 middle, 3 ring, 4 little) and, above it, the pick direction (↓ down, ↑ up). A row of switches marks the sharps, flats and koma notes you can play; songs that need others are dimmed and list what they need.
