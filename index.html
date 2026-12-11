@@ -271,6 +271,7 @@ body{font-size:17px}
 #play .fing{font:800 14px "Alegreya Sans",sans-serif;fill:#2f7d6c}#play .fing.on,#play .strk.on{fill:var(--acc)}#play .strk{font:800 17px "Alegreya Sans",sans-serif;fill:#8a4b2a}.skey{font-size:13px;color:var(--mute);margin:6px 2px 0}
 .knownbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.knownbar>span{color:var(--mute);font-size:14px;margin-right:4px}.kchip{font:inherit;font-size:14px;padding:5px 10px;border-radius:999px;border:1px solid var(--edge);background:var(--panel2);color:var(--ink);cursor:pointer}.kchip small{color:var(--mute);margin-left:4px}.kchip.on{background:var(--acc);border-color:var(--acc);color:#10231e}.kchip.on small{color:#10231e}
 .lcard.need{opacity:.55}.lcard .need{display:block;color:var(--Mi);font-size:12px;margin-top:2px}
+.techrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.techrow>span{min-width:70px;color:var(--mute);font-size:14px}.techrow .tb{min-width:46px;font-size:18px;font-weight:800}.techrow .tb.pick{border-color:var(--acc)}.techrow .tb.no{border-color:var(--Do);color:var(--Do)}.techrow .tb.ok{background:var(--acc);color:#10231e;border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -305,6 +306,7 @@ body{font-size:17px}
           <button data-m="name" data-t="tName" aria-pressed="false"></button>
           <button data-m="find" data-t="tFind" aria-pressed="false"></button>
           <button data-m="flow" data-t="tFlow" aria-pressed="false"></button>
+          <button data-m="tech" data-t="tTech" aria-pressed="false"></button>
         </div>
         <fieldset class="pick"><legend data-t="pick"></legend>
           <label class="tog" for="nat"><input type="checkbox" id="nat" checked disabled><span>Do–Si</span></label>
@@ -402,7 +404,7 @@ west:'Western name',quarterDown:l=>`${l}, lowered by about a quarter tone`,quart
 centsAbove:(c,o)=>`About ${c} cents above the open ${o}.`,komaUse:'Microtone frets sit between the half steps; makams like Uşşak, Hüseyni and Segah need them.',
 exTitle:'Tap any fret on the neck',exBody:"You'll hear it and see its name here. Filled circles are the natural notes Do Re Mi Fa Sol La Si; outlined ones are ♯ and ♭; dashed ones are microtone frets.",
 ladderOn:'Play every note on',ladderGo:'Play up the string',
-tFlow:'Continuous',fretW:'fret',fingW:'finger',knownH:'Sharps, flats and koma notes I can play:',needs:s=>`Needs ${s}`,songKey:'↓ down stroke · ↑ up stroke · Fingers: 0 open string, 1 index, 2 middle, 3 ring, 4 little · ○ open top string',strPick:'Strings',flowTitle:'Continuous learning',flowLearned:(a,b)=>`${a} of ${b} notes unlocked`,flowFindOn:s=>`Tap it on the ${s}.`,flowShow:'Show answer',flowAnswerIs:a=>`The answer is ${a}.`,flowNew:'New note',flowIntro:(n,p)=>`Meet ${n}. On your bağlama: ${p}. Listen, find it on the neck below, then carry on.`,flowGotIt:'Got it →',
+tFlow:'Continuous',tTech:'Fingers & strokes',techTitle:'Fingers and pick direction',techRun:n=>`Streak ${n}`,strokeW:'pick',openTop:'open top string',techQ:(n,f)=>`The highlighted note is ${n} (${f}). Which finger plays it, and do you pick down or up?`,techNo:(f,d)=>`Not quite: finger ${f}, ${d==='↓'?'down':'up'} stroke.`,whyOpen:'It is an open string, so no finger (0).',whyFing:f=>`With your hand placed for this line, finger ${f} lands on that fret.`,whyDown:'It starts on the beat, so pick down.',whyUp:'It starts between beats, so pick up.',whyDown16:'In a beat of sixteenths you alternate down-up-down-up; this one falls on a down.',whyUp16:'In a beat of sixteenths you alternate down-up-down-up; this one falls on an up.',fretW:'fret',fingW:'finger',knownH:'Sharps, flats and koma notes I can play:',needs:s=>`Needs ${s}`,songKey:'↓ down stroke · ↑ up stroke · Fingers: 0 open string, 1 index, 2 middle, 3 ring, 4 little · ○ open top string',strPick:'Strings',flowTitle:'Continuous learning',flowLearned:(a,b)=>`${a} of ${b} notes unlocked`,flowFindOn:s=>`Tap it on the ${s}.`,flowShow:'Show answer',flowAnswerIs:a=>`The answer is ${a}.`,flowNew:'New note',flowIntro:(n,p)=>`Meet ${n}. On your bağlama: ${p}. Listen, find it on the neck below, then carry on.`,flowGotIt:'Got it →',
 nameQ:'What note is the highlighted fret?',hearAgain:'Hear it again',next:'Next',yes:'Yes',not:n=>`Not ${n}. Try again.`,
 findQ:'Find this note on the neck',onThe:'on the',frets0:'frets',showMe:'Show me',yesFret:n=>n?`Yes, fret ${n}.`:'Yes, the open string.',alsoAt:' It also appears at the other ringed fret.',
 wrongStr:(a,b)=>`That's the ${a}. Look on the ${b}.`,thatIs:n=>`That's ${n}. Try again.`,
@@ -446,7 +448,7 @@ west:'Batı adı',quarterDown:l=>`${l}, yaklaşık çeyrek ses pes`,quarterUp:l=
 centsAbove:(c,o)=>`Açık ${o} sesinden yaklaşık ${c} sent yukarıda.`,komaUse:'Koma perdeler yarım seslerin arasındadır; Uşşak, Hüseyni ve Segah gibi makamlar bunlara ihtiyaç duyar.',
 exTitle:'Saptaki herhangi bir perdeye dokun',exBody:'Sesini duyar, adını burada görürsün. Dolu daireler Do Re Mi Fa Sol La Si doğal notalarıdır; çerçeveli olanlar ♯ ve ♭, kesikli olanlar koma perdelerdir.',
 ladderOn:'Şu teldeki tüm notaları çal:',ladderGo:'Teli yukarı çal',
-tFlow:'Sürekli',fretW:'perde',fingW:'parmak',knownH:'Çalabildiğim diyez, bemol ve koma sesleri:',needs:s=>`Gerekli: ${s}`,songKey:'↓ aşağı vuruş · ↑ yukarı vuruş · Parmaklar: 0 açık tel, 1 işaret, 2 orta, 3 yüzük, 4 serçe · ○ açık üst tel',strPick:'Teller',flowTitle:'Sürekli öğrenme',flowLearned:(a,b)=>`${b} notadan ${a} tanesi açıldı`,flowFindOn:s=>`${cap(s)} üzerinde dokun.`,flowShow:'Cevabı göster',flowAnswerIs:a=>`Doğrusu: ${a}.`,flowNew:'Yeni nota',flowIntro:(n,p)=>`${n} ile tanış. Bağlamanda: ${p}. Dinle, aşağıdaki sapta bul ve devam et.`,flowGotIt:'Anladım →',
+tFlow:'Sürekli',tTech:'Parmak ve tezene',techTitle:'Parmaklar ve tezene yönü',techRun:n=>`Seri ${n}`,strokeW:'tezene',openTop:'açık üst tel',techQ:(n,f)=>`İşaretli nota ${n} (${f}). Hangi parmakla basılır, tezene aşağı mı yukarı mı?`,techNo:(f,d)=>`Tam değil: ${f}. parmak, ${d==='↓'?'aşağı':'yukarı'} vuruş.`,whyOpen:'Açık tel olduğu için parmak yok (0).',whyFing:f=>`Elin bu dizeye göre yerleştiğinde o perdeye ${f}. parmak düşer.`,whyDown:'Vuruşun başında başlıyor, bu yüzden aşağı vur.',whyUp:'İki vuruş arasında başlıyor, bu yüzden yukarı vur.',whyDown16:'On altılık bir vuruşta aşağı-yukarı-aşağı-yukarı değiştirirsin; bu nota aşağıya denk geliyor.',whyUp16:'On altılık bir vuruşta aşağı-yukarı-aşağı-yukarı değiştirirsin; bu nota yukarıya denk geliyor.',fretW:'perde',fingW:'parmak',knownH:'Çalabildiğim diyez, bemol ve koma sesleri:',needs:s=>`Gerekli: ${s}`,songKey:'↓ aşağı vuruş · ↑ yukarı vuruş · Parmaklar: 0 açık tel, 1 işaret, 2 orta, 3 yüzük, 4 serçe · ○ açık üst tel',strPick:'Teller',flowTitle:'Sürekli öğrenme',flowLearned:(a,b)=>`${b} notadan ${a} tanesi açıldı`,flowFindOn:s=>`${cap(s)} üzerinde dokun.`,flowShow:'Cevabı göster',flowAnswerIs:a=>`Doğrusu: ${a}.`,flowNew:'Yeni nota',flowIntro:(n,p)=>`${n} ile tanış. Bağlamanda: ${p}. Dinle, aşağıdaki sapta bul ve devam et.`,flowGotIt:'Anladım →',
 nameQ:'İşaretli perde hangi nota?',hearAgain:'Tekrar dinle',next:'Sonraki',yes:'Doğru',not:n=>`${n} değil. Tekrar dene.`,
 findQ:'Bu notayı sapta bul',onThe:'',frets0:'perdeler',showMe:'Göster',yesFret:n=>n?`Doğru, ${n}. perde.`:'Doğru, açık tel.',alsoAt:' Halkalı diğer perdede de var.',
 wrongStr:(a,b)=>`Bu ${a}. ${b} üzerinde ara.`,thatIs:n=>`Bu ${n}. Tekrar dene.`,
@@ -915,6 +917,7 @@ const P=(si,name,d=1)=>({n:findOn(si,name)||findOn(0,name)||findOn(1,name)||find
 const SN=si=>t('strS')[si],opn=si=>PC[st.tun[si]];
 const fr=n=>st.lang==='tr'?`${n}. perde`:`fret ${n}`;
 const UI={
+  techH:n=>E(`Guess the finger and pick direction. Get ${n} in a row.`,`Parmağı ve tezene yönünü tahmin et. Art arda ${n} doğru yap.`),
   all:E('All lessons','Tüm dersler'),cont:E('Continue','Devam'),finish:E('Finish lesson','Dersi bitir'),start:E('Start','Başla'),
   resume:E('Pick up where you left off','Kaldığın yerden devam et'),next:E('Up next','Sıradaki'),allDone:E('You finished every lesson. Keep your skills sharp in Practice.','Tüm dersleri bitirdin. Becerilerini Alıştırma bölümünde taze tut.'),
   steps:n=>E(`${n} steps`,`${n} adım`),of:(a,b)=>E(`${a} of ${b} lessons done`,`${b} dersten ${a} tanesi bitti`),stepOf:(a,b)=>E(`Step ${a} of ${b}`,`Adım ${a} / ${b}`),
@@ -1040,6 +1043,7 @@ function LES(){
     return{id,u:'songs',h,acc,steps:[
       {k:'say',t:E(`${about.en}${accTxt.en} ${simp.en}`,`${about.tr}${accTxt.tr} ${simp.tr}`),neck:notes},
       {k:'listen',t:E('Listen to the whole song first. Follow the notes and the frets.','Önce türkünün tamamını dinle. Notaları ve perdeleri takip et.'),seq:all,ts,bpm,tab:true},
+      {k:'tech',seq:parts[0].seq,ts,need:5},
       ...parts.map(p=>({k:'along',t:p.t,seq:p.seq,ts,bpm:Math.max(48,bpm-12),tab:true})),
       {k:'along',t:E('Now the whole song. Start slow, then raise the tempo.','Şimdi türkünün tamamı. Yavaş başla, sonra tempoyu artır.'),seq:all,ts,bpm,tab:true}]}};
   // Kırmızı Gül Demet Demet · Erzurum · TRT Rep. 1175 · Uşşak on La · frets 0–10 only
@@ -1129,6 +1133,23 @@ function songMarks(seq){ // left-hand finger per note (fewest position shifts) a
   ks.forEach(k=>{const f=on[k]-fl(on[k]),g=fine.has(fl(on[k]))?.25:.5;out[k].s=Math.round(f/g)%2?'↑':'↓'});
   MK.set(seq,out);return out;
 }
+function techQ(box,seq,ts,done){ // ask the finger and pick direction for one note of a song line
+  const M=songMarks(seq),ks=seq.map((e,k)=>k).filter(k=>seq[k].n),k=ks[Math.floor(Math.random()*ks.length)],e=seq[k],m=M[k];
+  let t0=0;for(let i=0;i<k;i++)t0+=seq[i].d;const fr=t0-Math.floor(t0+1e-9),sub=Math.abs(fr-.25)<1e-6||Math.abs(fr-.75)<1e-6||(m.s==='↓'&&fr>.4)||(m.s==='↑'&&fr<.1);
+  let fA=null,sA=null,fin=false;
+  const paintQ=()=>{box.innerHTML=`<div class="stfwrap wide" id="tqs">${score(seq,{tab:true,ts,cur:k,hideK:fin?-1:k})}</div>${songKey()}
+    <p class="lp">${t('techQ',e.n.name,e.n.n===0&&st.tun[e.n.si]!==9?t('openTop'):fretTxt(e.n.n))}</p>
+    <div class="techrow"><span>${t('fingW')}</span>${[0,1,2,3,4].map(f=>`<button class="btn tb${fA===f?' pick':''}${fin&&f===m.f?' ok':''}${fin&&fA===f&&f!==m.f?' no':''}" data-f="${f}">${f}</button>`).join('')}</div>
+    <div class="techrow"><span>${t('strokeW')}</span>${['↓','↑'].map(d=>`<button class="btn tb${sA===d?' pick':''}${fin&&d===m.s?' ok':''}${fin&&sA===d&&d!==m.s?' no':''}" data-s="${d}">${d}</button>`).join('')}</div>
+    <p class="fb" id="tfb"></p>`;
+    box.querySelector('.fing.on,.lyr.on,.tabn.on')?.scrollIntoView({block:'nearest',inline:'center'});
+    box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(fin)return;fA=+b.dataset.f;check()});
+    box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(fin)return;sA=b.dataset.s;check()})};
+  const check=()=>{if(fA===null||sA===null){paintQ();return}fin=true;const ok=fA===m.f&&sA===m.s;paintQ();
+    const why=[m.f===0?t('whyOpen'):t('whyFing',m.f),m.s==='↓'?(sub?t('whyDown16'):t('whyDown')):(sub?t('whyUp16'):t('whyUp'))].join(' ');
+    const fb=$('tfb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?t('yes')+'! ':t('techNo',m.f,m.s)+' ')+why;chime(ok?'ok':'no');if(e.n.mid)pluckMid(e.n.mid);done(ok)};
+  paintQ();
+}
 const songKey=()=>`<p class="skey">${t('songKey')}</p>`;
 function score(seq,o={}){
   const g=12,base=118,Y=i=>base-(i-2)*g/2,hasL=seq.some(e=>e.l),rows=(o.names!==false?1:0)+(o.tab?2:0)+(hasL?1:0),H=150+Math.max(1,rows)*20,T=tsInfo(o.ts||''),unit=o.unit||40;
@@ -1137,6 +1158,21 @@ function score(seq,o={}){
   seq.forEach((e,k)=>{if(e.n&&e.n.acc)x+=16;xs.push(x);x+=Math.max(e.l?40:34,e.d*unit);pos+=e.d;
     if(!T.nob&&T.bar<Infinity&&k<seq.length-1&&Math.abs(pos/T.bar-Math.round(pos/T.bar))<1e-6){bars.push(x-10);x+=8}});
   const W=Math.max(330,x+10);
+  // beam eighths and sixteenths together within each beat group (the meter's clicks)
+  const BM={},beams=[];{
+    const cl=T.nob||T.bar===Infinity?null:T.clk;let t=0;const on=seq.map(e=>{const v=t;t+=e.d;return v});
+    const gid=v=>{if(!cl)return Math.floor(v+1e-9);const b=Math.floor(v/T.bar+1e-9),r=v-b*T.bar;let j=0;cl.forEach((c,i)=>{if(r>=c-1e-9)j=i});return b*10+j};
+    let cur=[];
+    const flush=()=>{if(cur.length>1){const ys=cur.map(k=>Y(seq[k].n.idx)),av=cur.reduce((p,k)=>p+seq[k].n.idx,0)/cur.length,up=av<6,
+        y=up?Math.min(...ys)-32:Math.max(...ys)+32,sx=k=>up?xs[k]+7.6:xs[k]-7.6;
+        cur.forEach(k=>BM[k]={up,y});const segs=[[sx(cur[0]),sx(cur.at(-1)),0]];
+        cur.forEach((k,i)=>{if(seq[k].d!==.25)return;const nx=cur[i+1],pv=cur[i-1];
+          if(nx!==undefined&&seq[nx].d===.25)segs.push([sx(k),sx(nx),1]);
+          else if(!(pv!==undefined&&seq[pv].d===.25))segs.push(nx!==undefined?[sx(k),sx(k)+10,1]:[sx(k)-10,sx(k),1])});
+        segs.forEach(([a,b,l])=>{const yy=up?y+l*8:y-5-l*8;beams.push(`<rect x="${a-.9}" y="${yy}" width="${b-a+1.8}" height="5" fill="currentColor"/>`)})}
+      cur=[]};
+    seq.forEach((e,k)=>{if(!(e.n&&e.d<1)){flush();return}if(cur.length&&gid(on[cur[0]])!==gid(on[k]))flush();cur.push(k)});flush();
+  }
   let h=`<svg viewBox="0 0 ${W} ${H}" class="stf" style="${W>400?`min-width:${Math.round(W*.72)}px`:''}" role="img" aria-label="${seq.map(e=>e.n?e.n.name:'').join(' ')}">`;
   for(let l=0;l<5;l++){const hl=o.hl&&(o.hl==='lines'||(o.hl==='sol'&&l===1));h+=`<line x1="10" x2="${W-10}" y1="${base-l*g}" y2="${base-l*g}" stroke="${hl?'var(--acc)':'currentColor'}" stroke-width="${hl?2.6:1.4}"/>`}
   if(o.hl==='spaces')for(let l=0;l<4;l++)h+=`<rect x="60" y="${base-l*g-g+2}" width="${W-70}" height="${g-4}" fill="var(--acc)" opacity=".2"/>`;
@@ -1152,22 +1188,22 @@ function score(seq,o={}){
         :e.d>=1?`<path d="M${xx-3} ${base-36} l7 9 l-6 7 l7 9 q-9 -4 -6 6 q-8 -9 4 -10 l-7 -9 l6 -7z" fill="currentColor"/>`:`<circle cx="${xx-3}" cy="${base-26}" r="3" fill="currentColor"/><path d="M${xx-3} ${base-24} q5 1 8 -3 l-6 18" stroke="currentColor" stroke-width="1.8" fill="none"/>`;
       return}
     const n=e.n,y=Y(n.idx),c=on||o.color?col(n.b):'currentColor';
-    if(o.tab&&n.n!=null){const m=MKS[k];h+=`<text x="${xx}" y="${rowY(RT)}" text-anchor="middle" class="tabn${on?' on':''}">${n.n||st.tun[n.si]===9?n.n:'○'}</text><text x="${xx}" y="${rowY(RF)}" text-anchor="middle" class="fing${on?' on':''}">${m.f??''}</text><text x="${xx}" y="${base-4*g-20}" text-anchor="middle" class="strk${on?' on':''}">${m.s||''}</text>`}
+    if(o.tab&&n.n!=null){const m=MKS[k];h+=`<text x="${xx}" y="${rowY(RT)}" text-anchor="middle" class="tabn${on?' on':''}">${n.n||st.tun[n.si]===9?n.n:'○'}</text><text x="${xx}" y="${rowY(RF)}" text-anchor="middle" class="fing${on?' on':''}">${o.hideK===k?'?':m.f??''}</text><text x="${xx}" y="${base-4*g-20}" text-anchor="middle" class="strk${on?' on':''}">${o.hideK===k?'?':m.s||''}</text>`}
     for(let i=0;i>=n.idx;i-=2)h+=`<line x1="${xx-15}" x2="${xx+15}" y1="${Y(i)}" y2="${Y(i)}" stroke="currentColor" stroke-width="1.4"/>`;
     for(let i=12;i<=n.idx;i+=2)h+=`<line x1="${xx-15}" x2="${xx+15}" y1="${Y(i)}" y2="${Y(i)}" stroke="currentColor" stroke-width="1.4"/>`;
     if(on)h+=`<rect x="${xx-20}" y="${base-4*g-26}" width="40" height="${4*g+52}" rx="10" fill="var(--acc)" opacity=".18"/>`;
     h+=`<g style="color:${c}">`;
     if(n.acc)h+=accGlyph(n.acc,xx-24,y);
-    const hollow=e.d>=2,up=n.idx<6,sx=up?xx+7.6:xx-7.6,sy=up?y-38:y+38;
+    const bm=BM[k],hollow=e.d>=2,up=bm?bm.up:n.idx<6,sx=up?xx+7.6:xx-7.6,sy=bm?bm.y:up?y-38:y+38;
     h+=`<ellipse cx="${xx}" cy="${y}" rx="8.2" ry="6" transform="rotate(-20 ${xx} ${y})" fill="${hollow?'none':'currentColor'}" stroke="currentColor" stroke-width="${hollow?2.4:0}"/>`;
     if(e.d<4)h+=`<line x1="${sx}" x2="${sx}" y1="${y}" y2="${sy}" stroke="currentColor" stroke-width="1.8"/>`;
     const fl=(yy)=>up?`<path d="M${sx} ${yy} q 2 10 12 16 q -6 -4 -12 -6 z" fill="currentColor"/>`:`<path d="M${sx} ${yy} q 2 -10 12 -16 q -6 4 -12 6 z" fill="currentColor"/>`;
-    if(e.d===.5||e.d===.75)h+=fl(sy);if(e.d===.25)h+=fl(sy)+fl(up?sy+8:sy-8);
+    if(!bm){if(e.d===.5||e.d===.75)h+=fl(sy);if(e.d===.25)h+=fl(sy)+fl(up?sy+8:sy-8)}
     if(e.d===1.5||e.d===3||e.d===.75)h+=`<circle cx="${xx+14}" cy="${y-(n.idx%2?0:3)}" r="2.4" fill="currentColor"/>`;
     h+='</g>';
     if(o.names!==false)h+=`<text x="${xx}" y="${rowY(RN)}" text-anchor="middle" class="lbl" fill="${on||o.color?col(n.b):'currentColor'}" opacity="${on||o.color?1:.6}">${n.name}</text>`;
   });
-  return h+'</svg>';
+  return h+beams.join('')+'</svg>';
 }
 // ---- audio scheduling
 let LS=[],LT=[];
@@ -1235,7 +1271,7 @@ const neckShow=items=>{const s={};(items||[]).forEach(n=>{const w=n.si!=null&&n.
 const posOf=n=>n.si!=null&&n.n!=null&&marks[n.si+'-'+n.n]?[n.si+'-'+n.n]:where(n.mid).slice(0,1);
 function renderStep(){
   stopLessonAudio();const s=LP.les.steps[LP.i];LP.ok=false;LP.row=0;LP.miss=0;
-  const R={say:stSay,listen:stListen,tap:stTap,drill:stDrill,order:stOrder,mc:stMc,check:stCheck,tune:stTune,rhythm:stRhythm,along:stAlong}[s.k];
+  const R={say:stSay,listen:stListen,tap:stTap,drill:stDrill,order:stOrder,mc:stMc,check:stCheck,tune:stTune,rhythm:stRhythm,along:stAlong,tech:stTech}[s.k];
   R(s);
 }
 function staffFor(s){return s.seq?`<div class="stfwrap wide">${score(s.seq,{ts:s.ts,names:s.names,color:true})}</div>`:s.notes?`<div class="stfwrap wide">${score(s.notes.map(n=>({n,d:1})),{hl:s.hl,color:true})}</div>`:''}
@@ -1259,6 +1295,11 @@ function lessonTap(id){
   LP.miss++;chime('no');const st2={[id]:'bad'};
   if(LP.miss>=2){const tid=it.si+'-'+it.n;if(marks[tid])st2[tid]='target'}
   paint(st2);fb.className='fb no';fb.textContent=(m.si!==it.si?tx(UI.tapWrongS(SN(it.si))):tx(UI.tapWrong(m.f.name,SN(m.si))))+(LP.miss>=2?' '+tx(UI.tapHint(it.n)):'');
+}
+function stTech(s){
+  stepShell(`<p class="lp">${tx(UI.techH(s.need))}</p><div id="lq"></div><p class="meta" id="lrow">${tx(UI.row(0,s.need))}</p><div class="row"><button class="btn" id="tnext" hidden>${t('next')}</button></div>`);
+  const ask=()=>{$('tnext').hidden=true;techQ($('lq'),s.seq,s.ts,ok=>{LP.row=ok?LP.row+1:0;$('lrow').textContent=tx(UI.row(Math.min(LP.row,s.need),s.need));if(LP.row>=s.need&&!LP.ok)stepOk();$('tnext').hidden=false})};
+  $('tnext').onclick=ask;ask();
 }
 function stDrill(s){
   stepShell(`<p class="lp">${tx(UI.drill(s.need))}</p><div id="lq"></div><p class="meta" id="lrow">${tx(UI.row(0,s.need))}</p>`);drillQ(s);
@@ -1384,6 +1425,14 @@ function flowUnlocked(){
   return{L,on,fresh:null};
 }
 let fq=null;
+let techRun=0;
+function techMode(){
+  clearTimeout(at);paint({});const S=LES().filter(l=>l.u==='songs'),ok=S.filter(l=>!(l.acc||[]).some(a=>!st.known.includes(a.name))),pool=ok.length?ok:S;
+  const l=pool[Math.floor(Math.random()*pool.length)],parts=l.steps.filter(x=>x.k==='along').slice(0,-1),ph=parts[Math.floor(Math.random()*parts.length)];
+  play.innerHTML=`<div class="flowhud"><div><b>${t('techTitle')}</b><span class="meta">${tx(l.h)}</span></div><span class="combo">${t('techRun',techRun)}</span></div><div id="tbox"></div><div class="row"><button class="btn pri" id="next">${t('next')}</button></div>`;
+  techQ($('tbox'),ph.seq,ph.ts,ok=>{techRun=ok?techRun+1:0;play.querySelector('.combo').textContent=t('techRun',techRun)});
+  $('next').onclick=techMode;
+}
 function flow(){
   clearTimeout(at);const F=flowState(),{L,on,fresh}=flowUnlocked();
   if(fresh)return flowIntro(fresh,L,on);
@@ -1439,7 +1488,7 @@ function flowIntro(n,L,on){
 }
 
 /* ---------- modes, language, settings ---------- */
-const VIEW={learn:'lessons',read:'practice',name:'practice',find:'practice',flow:'practice',explore:'neck'},VIEWS=['lessons','practice','neck','progress','options'];
+const VIEW={learn:'lessons',read:'practice',name:'practice',find:'practice',flow:'practice',tech:'practice',explore:'neck'},VIEWS=['lessons','practice','neck','progress','options'];
 const isPlay=v=>v==='lessons'||v==='practice'||v==='neck';
 function showView(v){
   st.view=v;save();
@@ -1457,7 +1506,7 @@ function go(v){
   if(!VIEWS.includes(v))v='lessons';
   if(v==='lessons')setMode('learn');
   else if(v==='neck')setMode('explore');
-  else if(v==='practice')setMode(['read','name','find','flow'].includes(st.mode)?st.mode:'flow');
+  else if(v==='practice')setMode(['read','name','find','flow','tech'].includes(st.mode)?st.mode:'flow');
   else{stopPlay();showView(v);stats()}
   scrollTo({top:0});
 }
@@ -1469,7 +1518,7 @@ function setMode(mo,keep){
   if(!keep)focus=null;if(!(keep&&chal&&mo==='read')){chal=null;clearInterval(chT)}
   if(kScale()!==K)draw();
   sel=null;paint();
-  ({learn,read:newRead,explore,name:newName,find:newFind,flow})[mo]();
+  ({learn,read:newRead,explore,name:newName,find:newFind,flow,tech:techMode})[mo]();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.querySelectorAll('#subtabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
