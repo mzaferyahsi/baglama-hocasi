@@ -272,6 +272,9 @@ body{font-size:17px}
 .knownbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.knownbar>span{color:var(--mute);font-size:14px;margin-right:4px}.kchip{font:inherit;font-size:14px;padding:5px 10px;border-radius:999px;border:1px solid var(--edge);background:var(--panel2);color:var(--ink);cursor:pointer}.kchip small{color:var(--mute);margin-left:4px}.kchip.on{background:var(--acc);border-color:var(--acc);color:#10231e}.kchip.on small{color:#10231e}
 .lcard.need{opacity:.55}.lcard .need{display:block;color:var(--Mi);font-size:12px;margin-top:2px}
 .techrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.techrow>span{min-width:70px;color:var(--mute);font-size:14px}.techrow .tb{min-width:46px;font-size:18px;font-weight:800}.techrow .tb.pick{border-color:var(--acc)}.techrow .tb.no{border-color:var(--Do);color:var(--Do)}.techrow .tb.ok{background:var(--acc);color:#10231e;border-color:var(--acc)}
+.shead{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}.shead h2{margin:0}.shead input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--panel2);color:var(--ink);min-width:200px}
+.sfilt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.lvb{font-weight:800}.lvb.lv0{color:var(--acc)}.lvb.lv1{color:var(--Mi)}.lvb.lv2{color:var(--Do)}.ln.lv0{color:var(--acc)}.ln.lv1{color:var(--Mi)}.ln.lv2{color:var(--Do)}
 </style>
 </head>
 <body>
@@ -279,6 +282,7 @@ body{font-size:17px}
   <nav class="tabs rail" aria-label="Screens">
     <div class="brand" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30"><path d="M19 13 29 3" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/><ellipse cx="12.5" cy="19.5" rx="9" ry="6.5" transform="rotate(-45 12.5 19.5)" fill="var(--acc)"/><circle cx="12" cy="20" r="2" fill="#1b120c"/></svg><span>Bağlama</span></div>
     <button id="v-lessons" data-v="lessons" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/></svg><span data-t="tLearn"></span></button>
+    <button id="v-songs" data-v="songs" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 11h10M4 16h6"/><path d="M17 17.5V5l4-1"/><circle cx="15.5" cy="17.5" r="2"/></svg><span data-t="navSongs"></span></button>
     <button id="v-practice" data-v="practice" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span data-t="navPractice"></span></button>
     <button id="v-neck" data-v="neck" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 10.5 21 3"/><ellipse cx="9" cy="15" rx="6.5" ry="4.6" transform="rotate(-45 9 15)"/><path d="m18 3 3 3"/></svg><span data-t="tExploreS"></span></button>
     <button id="v-progress" data-v="progress" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span data-t="navProgress"></span></button>
@@ -404,7 +408,7 @@ west:'Western name',quarterDown:l=>`${l}, lowered by about a quarter tone`,quart
 centsAbove:(c,o)=>`About ${c} cents above the open ${o}.`,komaUse:'Microtone frets sit between the half steps; makams like Uşşak, Hüseyni and Segah need them.',
 exTitle:'Tap any fret on the neck',exBody:"You'll hear it and see its name here. Filled circles are the natural notes Do Re Mi Fa Sol La Si; outlined ones are ♯ and ♭; dashed ones are microtone frets.",
 ladderOn:'Play every note on',ladderGo:'Play up the string',
-tFlow:'Continuous',tTech:'Fingers & strokes',techTitle:'Fingers and pick direction',techRun:n=>`Streak ${n}`,strokeW:'pick',openTop:'open top string',techQ:(n,f)=>`The highlighted note is ${n} (${f}). Which finger plays it, and do you pick down or up?`,techNo:(f,d)=>`Not quite: finger ${f}, ${d==='↓'?'down':'up'} stroke.`,whyOpen:'It is an open string, so no finger (0).',whyFing:f=>`With your hand placed for this line, finger ${f} lands on that fret.`,whyDown:'It starts on the beat, so pick down.',whyUp:'It starts between beats, so pick up.',whyDown16:'In a beat of sixteenths you alternate down-up-down-up; this one falls on a down.',whyUp16:'In a beat of sixteenths you alternate down-up-down-up; this one falls on an up.',fretW:'fret',fingW:'finger',knownH:'Sharps, flats and koma notes I can play:',needs:s=>`Needs ${s}`,songKey:'↓ down stroke · ↑ up stroke · Fingers: 0 open string, 1 index, 2 middle, 3 ring, 4 little · ○ open top string',strPick:'Strings',flowTitle:'Continuous learning',flowLearned:(a,b)=>`${a} of ${b} notes unlocked`,flowFindOn:s=>`Tap it on the ${s}.`,flowShow:'Show answer',flowAnswerIs:a=>`The answer is ${a}.`,flowNew:'New note',flowIntro:(n,p)=>`Meet ${n}. On your bağlama: ${p}. Listen, find it on the neck below, then carry on.`,flowGotIt:'Got it →',
+tFlow:'Continuous',navSongs:'Songs',songsH:'Folk song library',songsSub:(n,d)=>`${n} anonymous türküler, simplified for beginners · ${d} learned`,songSearch:'Search songs',lvlAll:'All',lvlEasy:'Easy',lvlMed:'Medium',lvlHard:'Hard',canOnly:'Only songs I can play',freeMeter:'free meter',noSongs:'No songs match these filters.',tTech:'Fingers & strokes',techTitle:'Fingers and pick direction',techRun:n=>`Streak ${n}`,strokeW:'pick',openTop:'open top string',techQ:(n,f)=>`The highlighted note is ${n} (${f}). Which finger plays it, and do you pick down or up?`,techNo:(f,d)=>`Not quite: finger ${f}, ${d==='↓'?'down':'up'} stroke.`,whyOpen:'It is an open string, so no finger (0).',whyFing:f=>`With your hand placed for this line, finger ${f} lands on that fret.`,whyDown:'It starts on the beat, so pick down.',whyUp:'It starts between beats, so pick up.',whyDown16:'In a beat of sixteenths you alternate down-up-down-up; this one falls on a down.',whyUp16:'In a beat of sixteenths you alternate down-up-down-up; this one falls on an up.',fretW:'fret',fingW:'finger',knownH:'Sharps, flats and koma notes I can play:',needs:s=>`Needs ${s}`,songKey:'↓ down stroke · ↑ up stroke · Fingers: 0 open string, 1 index, 2 middle, 3 ring, 4 little · ○ open top string',strPick:'Strings',flowTitle:'Continuous learning',flowLearned:(a,b)=>`${a} of ${b} notes unlocked`,flowFindOn:s=>`Tap it on the ${s}.`,flowShow:'Show answer',flowAnswerIs:a=>`The answer is ${a}.`,flowNew:'New note',flowIntro:(n,p)=>`Meet ${n}. On your bağlama: ${p}. Listen, find it on the neck below, then carry on.`,flowGotIt:'Got it →',
 nameQ:'What note is the highlighted fret?',hearAgain:'Hear it again',next:'Next',yes:'Yes',not:n=>`Not ${n}. Try again.`,
 findQ:'Find this note on the neck',onThe:'on the',frets0:'frets',showMe:'Show me',yesFret:n=>n?`Yes, fret ${n}.`:'Yes, the open string.',alsoAt:' It also appears at the other ringed fret.',
 wrongStr:(a,b)=>`That's the ${a}. Look on the ${b}.`,thatIs:n=>`That's ${n}. Try again.`,
@@ -448,7 +452,7 @@ west:'Batı adı',quarterDown:l=>`${l}, yaklaşık çeyrek ses pes`,quarterUp:l=
 centsAbove:(c,o)=>`Açık ${o} sesinden yaklaşık ${c} sent yukarıda.`,komaUse:'Koma perdeler yarım seslerin arasındadır; Uşşak, Hüseyni ve Segah gibi makamlar bunlara ihtiyaç duyar.',
 exTitle:'Saptaki herhangi bir perdeye dokun',exBody:'Sesini duyar, adını burada görürsün. Dolu daireler Do Re Mi Fa Sol La Si doğal notalarıdır; çerçeveli olanlar ♯ ve ♭, kesikli olanlar koma perdelerdir.',
 ladderOn:'Şu teldeki tüm notaları çal:',ladderGo:'Teli yukarı çal',
-tFlow:'Sürekli',tTech:'Parmak ve tezene',techTitle:'Parmaklar ve tezene yönü',techRun:n=>`Seri ${n}`,strokeW:'tezene',openTop:'açık üst tel',techQ:(n,f)=>`İşaretli nota ${n} (${f}). Hangi parmakla basılır, tezene aşağı mı yukarı mı?`,techNo:(f,d)=>`Tam değil: ${f}. parmak, ${d==='↓'?'aşağı':'yukarı'} vuruş.`,whyOpen:'Açık tel olduğu için parmak yok (0).',whyFing:f=>`Elin bu dizeye göre yerleştiğinde o perdeye ${f}. parmak düşer.`,whyDown:'Vuruşun başında başlıyor, bu yüzden aşağı vur.',whyUp:'İki vuruş arasında başlıyor, bu yüzden yukarı vur.',whyDown16:'On altılık bir vuruşta aşağı-yukarı-aşağı-yukarı değiştirirsin; bu nota aşağıya denk geliyor.',whyUp16:'On altılık bir vuruşta aşağı-yukarı-aşağı-yukarı değiştirirsin; bu nota yukarıya denk geliyor.',fretW:'perde',fingW:'parmak',knownH:'Çalabildiğim diyez, bemol ve koma sesleri:',needs:s=>`Gerekli: ${s}`,songKey:'↓ aşağı vuruş · ↑ yukarı vuruş · Parmaklar: 0 açık tel, 1 işaret, 2 orta, 3 yüzük, 4 serçe · ○ açık üst tel',strPick:'Teller',flowTitle:'Sürekli öğrenme',flowLearned:(a,b)=>`${b} notadan ${a} tanesi açıldı`,flowFindOn:s=>`${cap(s)} üzerinde dokun.`,flowShow:'Cevabı göster',flowAnswerIs:a=>`Doğrusu: ${a}.`,flowNew:'Yeni nota',flowIntro:(n,p)=>`${n} ile tanış. Bağlamanda: ${p}. Dinle, aşağıdaki sapta bul ve devam et.`,flowGotIt:'Anladım →',
+tFlow:'Sürekli',navSongs:'Türküler',songsH:'Türkü kitaplığı',songsSub:(n,d)=>`Yeni başlayanlar için sadeleştirilmiş ${n} anonim türkü · ${d} öğrenildi`,songSearch:'Türkü ara',lvlAll:'Tümü',lvlEasy:'Kolay',lvlMed:'Orta',lvlHard:'Zor',canOnly:'Yalnızca çalabildiklerim',freeMeter:'serbest usul',noSongs:'Bu filtrelere uyan türkü yok.',tTech:'Parmak ve tezene',techTitle:'Parmaklar ve tezene yönü',techRun:n=>`Seri ${n}`,strokeW:'tezene',openTop:'açık üst tel',techQ:(n,f)=>`İşaretli nota ${n} (${f}). Hangi parmakla basılır, tezene aşağı mı yukarı mı?`,techNo:(f,d)=>`Tam değil: ${f}. parmak, ${d==='↓'?'aşağı':'yukarı'} vuruş.`,whyOpen:'Açık tel olduğu için parmak yok (0).',whyFing:f=>`Elin bu dizeye göre yerleştiğinde o perdeye ${f}. parmak düşer.`,whyDown:'Vuruşun başında başlıyor, bu yüzden aşağı vur.',whyUp:'İki vuruş arasında başlıyor, bu yüzden yukarı vur.',whyDown16:'On altılık bir vuruşta aşağı-yukarı-aşağı-yukarı değiştirirsin; bu nota aşağıya denk geliyor.',whyUp16:'On altılık bir vuruşta aşağı-yukarı-aşağı-yukarı değiştirirsin; bu nota yukarıya denk geliyor.',fretW:'perde',fingW:'parmak',knownH:'Çalabildiğim diyez, bemol ve koma sesleri:',needs:s=>`Gerekli: ${s}`,songKey:'↓ aşağı vuruş · ↑ yukarı vuruş · Parmaklar: 0 açık tel, 1 işaret, 2 orta, 3 yüzük, 4 serçe · ○ açık üst tel',strPick:'Teller',flowTitle:'Sürekli öğrenme',flowLearned:(a,b)=>`${b} notadan ${a} tanesi açıldı`,flowFindOn:s=>`${cap(s)} üzerinde dokun.`,flowShow:'Cevabı göster',flowAnswerIs:a=>`Doğrusu: ${a}.`,flowNew:'Yeni nota',flowIntro:(n,p)=>`${n} ile tanış. Bağlamanda: ${p}. Dinle, aşağıdaki sapta bul ve devam et.`,flowGotIt:'Anladım →',
 nameQ:'İşaretli perde hangi nota?',hearAgain:'Tekrar dinle',next:'Sonraki',yes:'Doğru',not:n=>`${n} değil. Tekrar dene.`,
 findQ:'Bu notayı sapta bul',onThe:'',frets0:'perdeler',showMe:'Göster',yesFret:n=>n?`Doğru, ${n}. perde.`:'Doğru, açık tel.',alsoAt:' Halkalı diğer perdede de var.',
 wrongStr:(a,b)=>`Bu ${a}. ${b} üzerinde ara.`,thatIs:n=>`Bu ${n}. Tekrar dene.`,
@@ -797,7 +801,7 @@ function newFind(){
 const targets=()=>Object.keys(marks).filter(i=>marks[i].si===q.m.si&&marks[i].f.name===q.m.f.name);
 function tap(id){
   const m=marks[id];pluck(freq(st.tun[m.si],m.f.cents));
-  if(st.mode==='learn'){lessonTap(id);return}
+  if(st.mode==='learn'||st.mode==='songs'){lessonTap(id);return}
   if(st.mode==='flow'){flowTap(id);return}
   if(st.mode==='explore'){sel=id;paint();explore();return}
   if(st.mode==='find'&&q&&!q.done){
@@ -918,7 +922,7 @@ const SN=si=>t('strS')[si],opn=si=>PC[st.tun[si]];
 const fr=n=>st.lang==='tr'?`${n}. perde`:`fret ${n}`;
 const UI={
   techH:n=>E(`Guess the finger and pick direction. Get ${n} in a row.`,`Parmağı ve tezene yönünü tahmin et. Art arda ${n} doğru yap.`),
-  all:E('All lessons','Tüm dersler'),cont:E('Continue','Devam'),finish:E('Finish lesson','Dersi bitir'),start:E('Start','Başla'),
+  all:E('All lessons','Tüm dersler'),allS:E('All songs','Tüm türküler'),nextS:E('Next song →','Sonraki türkü →'),cont:E('Continue','Devam'),finish:E('Finish lesson','Dersi bitir'),start:E('Start','Başla'),
   resume:E('Pick up where you left off','Kaldığın yerden devam et'),next:E('Up next','Sıradaki'),allDone:E('You finished every lesson. Keep your skills sharp in Practice.','Tüm dersleri bitirdin. Becerilerini Alıştırma bölümünde taze tut.'),
   steps:n=>E(`${n} steps`,`${n} adım`),of:(a,b)=>E(`${a} of ${b} lessons done`,`${b} dersten ${a} tanesi bitti`),stepOf:(a,b)=>E(`Step ${a} of ${b}`,`Adım ${a} / ${b}`),
   done:E('Lesson complete!','Ders tamam!'),xp:E('+40 XP','+40 puan'),nextL:E('Next lesson →','Sonraki ders →'),again:E('Again','Tekrar'),
@@ -1245,18 +1249,44 @@ if(!Array.isArray(st.known))st.known=['Mi♭'];
 let LP=null;
 function learn(){
   stopLessonAudio();clearTimeout(at);
-  const L=LES(),cur=st.lopen&&L.find(l=>l.id===st.lopen);
+  const SM=isSongs(),L=SM?songList():LES().filter(l=>l.u!=='songs'),cur=st[OK()]&&L.find(l=>l.id===st[OK()]);
   if(cur)return openLesson(cur);
   LP=null;paint({});
+  if(SM)return songsView(L);
   const nx=L.find(l=>!lessonDone(l.id)),nd=L.filter(l=>lessonDone(l.id)).length,un=id=>tx(UNITS.find(u=>u[0]===id)[1]);
   const hero=nx?`<div class="hero"><div><p class="eyebrow">${tx(st.lstep[nx.id]?UI.resume:UI.next)} · ${un(nx.u)}</p><h2>${tx(nx.h)}</h2><p class="meta">${tx(UI.steps(nx.steps.length))}</p></div><button class="btn pri big2" data-open="${nx.id}" id="next">${tx(st.lstep[nx.id]?UI.cont:UI.start)} →</button></div>`:`<div class="hero"><p>${tx(UI.allDone)}</p><button class="btn pri" id="next">${tx(UI.toPractice)}</button></div>`;
   play.innerHTML=`${!st.total&&!nd?`<p class="welcome">${t('welcome')}</p>`:''}${hero}
   <div class="lprog"><div class="xpbar"><i style="width:${100*nd/L.length}%"></i></div><span>${tx(UI.of(nd,L.length))}</span></div>
-  ${UNITS.map(([uid,uh],ui)=>`<section class="unit"><h3>${tx(UI.unit)} ${ui+1} · ${tx(uh)}</h3>${uid==='songs'?knownBar(L):''}<div class="lgrid">${L.filter(l=>l.u===uid).map(l=>{const i=L.indexOf(l),d=lessonDone(l.id),s=st.lstep[l.id],need=(l.acc||[]).filter(a=>!st.known.includes(a.name));
+  ${UNITS.filter(u=>u[0]!=='songs').map(([uid,uh],ui)=>`<section class="unit"><h3>${tx(UI.unit)} ${ui+1} · ${tx(uh)}</h3>${uid==='songs'?knownBar(L):''}<div class="lgrid">${L.filter(l=>l.u===uid).map(l=>{const i=L.indexOf(l),d=lessonDone(l.id),s=st.lstep[l.id],need=(l.acc||[]).filter(a=>!st.known.includes(a.name));
     return `<button class="lcard${d?' done':''}${nx&&nx.id===l.id?' nx':''}${need.length?' need':''}" data-open="${l.id}"><span class="ln">${d?'✓':i+1}</span><span class="lt"><b>${tx(l.h)}</b><small>${s&&!d?tx(UI.stepOf(s+1,l.steps.length)):tx(UI.steps(l.steps.length))}</small>${need.length?`<small class="need">${t('needs',need.map(a=>`${a.name} (${a.n})`).join(', '))}</small>`:''}</span></button>`}).join('')}</div></section>`).join('')}`;
   play.querySelectorAll('[data-known]').forEach(b=>b.onclick=()=>{const k=b.dataset.known,i=st.known.indexOf(k);i<0?st.known.push(k):st.known.splice(i,1);save();learn()});
   play.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{st.lopen=b.dataset.open;save();learn();scrollTo({top:0})});
   if(!nx)$('next').onclick=()=>go('practice');
+}
+const isSongs=()=>st.mode==='songs',OK=()=>isSongs()?'sopen':'lopen';
+const songTitle=l=>tx(l.h).replace(/^(Song|Türkü): /,'');
+function songDiff(l){ // 0 = easiest; drives the Easy / Medium / Hard levels and the order
+  if(l._d!=null)return l._d;const sq=l.steps.find(x=>x.k==='listen').seq,ns=sq.filter(e=>e.n),mx=Math.max(...ns.map(e=>e.n.n)),ts=l.steps.find(x=>x.k==='listen').ts;
+  const f16=ns.filter(e=>e.d<.5).length/ns.length,ak=['5/8','7/8','9/8','9/16','10/8'].includes(ts)?.6:0;
+  return l._d=Math.max(0,mx-10)*.25+(l.acc||[]).length*.8+f16*4+ak+(ns.some(e=>e.n.si!==ns[0].n.si)?.3:0);
+}
+const songLvl=l=>{const d=songDiff(l);return d<2.2?0:d<4.2?1:2};
+function songList(){return LES().filter(l=>l.u==='songs').sort((a,b)=>songDiff(a)-songDiff(b))}
+function songsView(L){
+  const f=st.sf||(st.sf={lvl:-1,can:false,q:''}),q=f.q.trim().toLocaleLowerCase(st.lang),canPlay=l=>!(l.acc||[]).some(a=>!st.known.includes(a.name));
+  const shown=L.filter(l=>(f.lvl<0||songLvl(l)===f.lvl)&&(!f.can||canPlay(l))&&(!q||songTitle(l).toLocaleLowerCase(st.lang).includes(q)));
+  const nd=L.filter(l=>lessonDone(l.id)).length,lv=[t('lvlEasy'),t('lvlMed'),t('lvlHard')];
+  play.innerHTML=`<div class="shead"><div><h2>${t('songsH')}</h2><p class="meta">${t('songsSub',L.length,nd)}</p></div><input id="sq" type="search" placeholder="${t('songSearch')}" value="${f.q.replace(/"/g,'&quot;')}" aria-label="${t('songSearch')}"></div>
+  <div class="sfilt"><div class="seg" role="group">${[-1,0,1,2].map(v=>`<button data-lv="${v}" aria-pressed="${f.lvl===v}">${v<0?t('lvlAll'):lv[v]}</button>`).join('')}</div>
+  <label class="tog" for="scan"><input type="checkbox" id="scan" ${f.can?'checked':''}><span>${t('canOnly')}</span></label></div>
+  ${knownBar(L)}
+  <div class="lgrid">${shown.map(l=>{const d=lessonDone(l.id),s=st.lstep[l.id],need=(l.acc||[]).filter(a=>!st.known.includes(a.name)),lvl=songLvl(l),ts=l.steps.find(x=>x.k==='listen').ts;
+    return `<button class="lcard${d?' done':''}${need.length?' need':''}" data-open="${l.id}"><span class="ln lv${lvl}">${d?'✓':'♪'}</span><span class="lt"><b>${songTitle(l)}</b><small><span class="lvb lv${lvl}">${lv[lvl]}</span> · ${ts==='beat'?t('freeMeter'):ts}${s&&!d?' · '+tx(UI.stepOf(s+1,l.steps.length)):''}</small>${need.length?`<small class="need">${t('needs',need.map(a=>`${a.name} (${a.n})`).join(', '))}</small>`:''}</span></button>`}).join('')||`<p class="meta">${t('noSongs')}</p>`}</div>`;
+  play.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{st.sopen=b.dataset.open;save();learn();scrollTo({top:0})});
+  play.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{f.lvl=+b.dataset.lv;save();learn()});
+  $('scan').onchange=()=>{f.can=$('scan').checked;save();learn()};
+  $('sq').oninput=()=>{f.q=$('sq').value;save();const p=$('sq').selectionStart;learn();$('sq').focus();$('sq').setSelectionRange(p,p)};
+  play.querySelectorAll('[data-known]').forEach(b=>b.onclick=()=>{const k=b.dataset.known,i=st.known.indexOf(k);i<0?st.known.push(k):st.known.splice(i,1);save();learn()});
 }
 function knownBar(L){
   const all=[...new Map(L.filter(l=>l.acc).flatMap(l=>l.acc).map(a=>[a.name,a])).values()].sort((a,b)=>a.n-b.n);
@@ -1268,14 +1298,14 @@ function openLesson(les){
 }
 function stepShell(inner){
   const {les,i}=LP,n=les.steps.length,L=LES();
-  play.innerHTML=`<div class="lhead"><button class="btn ghost sm" id="lback">← ${tx(UI.all)}</button><span class="meta">${tx(UI.stepOf(i+1,n))}</span></div>
+  play.innerHTML=`<div class="lhead"><button class="btn ghost sm" id="lback">← ${tx(isSongs()?UI.allS:UI.all)}</button><span class="meta">${tx(UI.stepOf(i+1,n))}</span></div>
   <h2 class="lh">${tx(les.h)}</h2>
   <div class="segs">${les.steps.map((_,k)=>`<button class="${k<i?'d':k===i?'c':''}" data-sg="${k}" aria-label="${tx(UI.stepOf(k+1,n))}"></button>`).join('')}</div>
   <div class="stepbox">${inner}</div>
   <p class="fb" id="fb"></p>
   <div class="row nav"><button class="btn ghost" id="lprev" ${i?'':'disabled'}>←</button><button class="btn pri" id="next" disabled>${tx(i===n-1?UI.finish:UI.cont)}</button></div>`;
   play.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{stopLessonAudio();LP.i=+b.dataset.sg;st.lstep[les.id]=LP.i;save();renderStep()});
-  $('lback').onclick=()=>{stopLessonAudio();st.lopen=null;save();learn()};
+  $('lback').onclick=()=>{stopLessonAudio();st[OK()]=null;save();learn()};
   $('lprev').onclick=()=>{stopLessonAudio();LP.i--;st.lstep[les.id]=LP.i;save();renderStep()};
   $('next').onclick=()=>{if(!LP.ok)return;stopLessonAudio();
     if(LP.i<n-1){LP.i++;st.lstep[les.id]=LP.i;save();renderStep();play.scrollIntoView({block:'nearest'})}else finishLesson()};
@@ -1404,13 +1434,13 @@ function finishLesson(quiet){
   const les=LP.les,first=!st.ldone[les.id];st.ldone[les.id]=1;delete st.lstep[les.id];
   if(first){addXp(40);chime('up');confetti()}checkBadges();save();stats();
   if(quiet)return;
-  const L=LES(),nx=L[L.indexOf(les)+1];
+  const L=isSongs()?songList():LES().filter(l=>l.u!=='songs'),nx=L[L.indexOf(les)+1];
   play.innerHTML=`<div class="fin"><div class="big">✓</div><h2>${tx(UI.done)}</h2><p class="meta">${tx(les.h)}${first?' · '+tx(UI.xp):''}</p>
-  <div class="row">${nx?`<button class="btn pri" id="next">${tx(UI.nextL)}</button>`:`<button class="btn pri" id="next">${tx(UI.toPractice)}</button>`}<button class="btn" id="lall">${tx(UI.all)}</button></div></div>`;
+  <div class="row">${nx?`<button class="btn pri" id="next">${tx(isSongs()?UI.nextS:UI.nextL)}</button>`:`<button class="btn pri" id="next">${tx(UI.toPractice)}</button>`}<button class="btn" id="lall">${tx(isSongs()?UI.allS:UI.all)}</button></div></div>`;
   paint({});
-  $('next').onclick=()=>{if(nx){st.lopen=nx.id;save();learn()}else{st.lopen=null;save();go('practice')}};
-  $('lall').onclick=()=>{st.lopen=null;save();learn()};
-  st.lopen=null;save();
+  $('next').onclick=()=>{if(nx){st[OK()]=nx.id;save();learn();scrollTo({top:0})}else{st[OK()]=null;save();go('practice')}};
+  $('lall').onclick=()=>{st[OK()]=null;save();learn()};
+  st[OK()]=null;save();
 }
 document.addEventListener('keydown',e=>{
   if(!LP||st.mode!=='learn'||!LP.run)return;
@@ -1502,15 +1532,15 @@ function flowIntro(n,L,on){
 }
 
 /* ---------- modes, language, settings ---------- */
-const VIEW={learn:'lessons',read:'practice',name:'practice',find:'practice',flow:'practice',tech:'practice',explore:'neck'},VIEWS=['lessons','practice','neck','progress','options'];
-const isPlay=v=>v==='lessons'||v==='practice'||v==='neck';
+const VIEW={learn:'lessons',songs:'songs',read:'practice',name:'practice',find:'practice',flow:'practice',tech:'practice',explore:'neck'},VIEWS=['lessons','songs','practice','neck','progress','options'];
+const isPlay=v=>v==='lessons'||v==='songs'||v==='practice'||v==='neck';
 function showView(v){
   st.view=v;save();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
   $('neckband').hidden=$('playband').hidden=!isPlay(v);
   $('pickband').hidden=v!=='practice'&&v!=='neck';$('strpick').hidden=v!=='practice';$('subtabs').hidden=v!=='practice';
   document.querySelector('.sub').hidden=v!=='lessons';
-  $('content').dataset.v=v;$('scrTitle').textContent=t({lessons:'tLearn',practice:'navPractice',neck:'tExplore',progress:'navProgress',options:'navOptions'}[v]);
+  $('content').dataset.v=v;$('scrTitle').textContent=t({lessons:'tLearn',songs:'navSongs',practice:'navPractice',neck:'tExplore',progress:'navProgress',options:'navOptions'}[v]);
   $('progressband').hidden=v!=='progress';$('optionsband').hidden=v!=='options';
   if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v)}catch(e){}}
   if(isPlay(v))draw();
@@ -1519,6 +1549,7 @@ function stopPlay(){clearTimeout(lt);clearTimeout(at);chal=null;clearInterval(ch
 function go(v){
   if(!VIEWS.includes(v))v='lessons';
   if(v==='lessons')setMode('learn');
+  else if(v==='songs')setMode('songs');
   else if(v==='neck')setMode('explore');
   else if(v==='practice')setMode(['read','name','find','flow','tech'].includes(st.mode)?st.mode:'flow');
   else{stopPlay();showView(v);stats()}
@@ -1532,7 +1563,7 @@ function setMode(mo,keep){
   if(!keep)focus=null;if(!(keep&&chal&&mo==='read')){chal=null;clearInterval(chT)}
   if(kScale()!==K)draw();
   sel=null;paint();
-  ({learn,read:newRead,explore,name:newName,find:newFind,flow,tech:techMode})[mo]();
+  ({learn,songs:learn,read:newRead,explore,name:newName,find:newFind,flow,tech:techMode})[mo]();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.querySelectorAll('#subtabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
