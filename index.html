@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bağlama note trainer</title>
+<meta name="claude:search" content="A bilingual Turkish and English trainer for the bağlama (saz) that teaches Do-Re-Mi note names, staff reading and where each note sits on a drawn neck. Lessons, quizzes, practice modes and a library of simplified Turkish folk songs with fret numbers, fingers and pick directions. A dark, warm music-app look with a realistic long-neck lute.">
 <meta name="description" content="Learn to read notes in Do Re Mi and play them on the long-neck bağlama. Lessons, adaptive practice and a tappable neck, in English and Turkish.">
 <meta name="theme-color" content="#22150e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -489,13 +490,16 @@ const base=n=>NAT.find(b=>n.startsWith(b));
 const KEY='baglama-trainer-v1';
 let st={mode:'learn',rmin:1,rmax:11,lvl:1,maxf:17,tun:[7,2,9],names:true,sound:true,stats:{},streak:0,best:0,right:0,total:0,les:0,ldone:{},xp:0,mast:{},badges:{},daily:{d:'',n:0},dstreak:0,dlast:'',cbest:0,fl:0,frow:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const T0=st.ts||0;
+var cloud=null,cbusy=false,cagain=false,ctm=0;
+function cpush(now){if(!cloud)return;clearTimeout(ctm);ctm=setTimeout(async()=>{if(cbusy){cagain=true;return}cbusy=true;try{await cloud.set({s:JSON.stringify(st),ts:st.ts||0})}catch(e){}cbusy=false;if(cagain){cagain=false;cpush(true)}},now?0:1500)}
 if(!st.v3){st.mode='learn';st.v3=1}
 if(!st.tv2){st.tun=[7,2,9];st.tv2=1}
 if(!st.lang)st.lang=(navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en';
 if(!st.ldone)st.ldone={};for(const k of ['mast','badges'])if(!st[k]||typeof st[k]!=='object')st[k]={};if(!st.daily||typeof st.daily!=='object')st.daily={d:'',n:0};if(st.les==null)st.les=0;
 if(st.acc===undefined){st.acc=st.lvl>=2;st.koma=st.lvl>=3}
 if(!Array.isArray(st.strs)||st.strs.length!==3||!st.strs.some(Boolean))st.strs=[1,1,1];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{st.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}cpush()};
 const t=(k,...a)=>{const v=T[st.lang][k]??T.en[k];return typeof v==='function'?v(...a):v};
 const $=id=>document.getElementById(id);
 
@@ -1806,6 +1810,27 @@ function table(){
 function legend(){$('legend').innerHTML=NAT.map(n=>`<span><i style="background:${col(n)}"></i>${n}</span>`).join('')+`<span>○ ♯/♭</span><span>${t('lgKoma')}</span><span>${t('lgStr')}: ${[0,1,2].map(i=>t('strS')[i]+' '+PC[st.tun[i]]).join(', ')}</span>`}
 function refresh(keep){save();legend();table();stats();if(isPlay(st.view))setMode(st.mode,keep);else showView(st.view)}
 applyLang();syncPreset();legend();table();stats();draw();
+// ---- progress saved to the artifact's per-person store on claude.ai (browser storage alone is not kept there)
+function syncInputs(){['t0','t1','t2'].forEach((x,i)=>$(x).value=st.tun[i]);syncPreset();$('rng').value=st.rmin+','+st.rmax;$('inacc').checked=st.acc;$('inkoma').checked=st.koma;
+  [0,1,2].forEach(i=>$('ss'+i).checked=!!st.strs[i]);$('maxf').value=st.maxf;$('names').checked=st.names;$('sound').checked=st.sound}
+(async()=>{try{
+  if(!window.claude||typeof claude.use!=='function')return;
+  const [db,us]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!us)return;
+  const id=await us.id();if(!id)return;
+  const ref=db.collection('data/users/'+id).doc('progress');
+  let off=null,done=false;const tm=setTimeout(()=>{done=true;off&&off()},10000);
+  off=ref.onSnapshot(snap=>{
+    if(done||snap.metadata&&snap.metadata.fromCache)return;
+    done=true;clearTimeout(tm);setTimeout(()=>off&&off(),0);
+    const d=snap.exists?snap.data():null;
+    if(d&&d.s&&(d.ts||0)>T0){
+      let r=null;try{r=JSON.parse(d.s)}catch(e){}
+      if(r&&typeof r==='object'){const v=st.view;Object.assign(st,r);st.view=v;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+        cloud=ref;stopPlay();applyLang();syncInputs();legend();table();stats();draw();go(VIEWS.includes(v)?v:'lessons');return}
+    }
+    cloud=ref;if(!d||(st.ts||0)>(d.ts||0))cpush(true);
+  },()=>{done=true;clearTimeout(tm)});
+}catch(e){}})();
 {const h=location.hash.slice(1);go(VIEWS.includes(h)?h:(st.view&&VIEWS.includes(st.view)?st.view:VIEW[st.mode]||'lessons'))}
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target,tn=tg.tagName,k=e.key;
